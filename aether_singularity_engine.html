@@ -1,0 +1,2357 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+<title>AETHER / Singularity Engine — Квантовая Платформа Самопознания и Хаоса</title>
+<style>
+  :root {
+    --bg: #050508;
+    --bg-card: rgba(14, 15, 24, 0.72);
+    --bg-card-strong: rgba(18, 20, 32, 0.9);
+    --border: rgba(255, 255, 255, 0.09);
+    --border-accent: rgba(212, 175, 55, 0.42);
+    --text: #eef0f6;
+    --text-dim: #9aa0b4;
+    --gold: #d4af37;
+    --emerald: #10b981;
+    --indigo: #6366f1;
+    --accent: #d4af37;
+    --accent-glow: rgba(212, 175, 55, 0.35);
+    --danger: #ef4444;
+    --radius: 16px;
+    --font: -apple-system, BlinkMacSystemFont, 'Inter', 'Segoe UI', Roboto, sans-serif;
+    --mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: var(--font);
+    min-height: 100vh;
+    overflow-x: hidden;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  body::before {
+    content: "";
+    position: fixed;
+    inset: 0;
+    background:
+      radial-gradient(circle at 18% 12%, rgba(99, 102, 241, 0.12), transparent 42%),
+      radial-gradient(circle at 82% 18%, rgba(16, 185, 129, 0.09), transparent 38%),
+      radial-gradient(circle at 50% 90%, rgba(212, 175, 55, 0.08), transparent 48%);
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  .app-shell {
+    position: relative;
+    z-index: 1;
+    max-width: 1120px;
+    margin: 0 auto;
+    padding: 12px 14px 96px;
+  }
+
+  @media (min-width: 820px) {
+    .app-shell { padding: 20px 24px 40px; }
+  }
+
+  /* Header */
+  .topbar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    padding: 10px 14px;
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    backdrop-filter: blur(18px);
+    -webkit-backdrop-filter: blur(18px);
+    margin-bottom: 14px;
+  }
+
+  .brand {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    min-width: 0;
+  }
+
+  .brand-orb {
+    width: 34px;
+    height: 34px;
+    border-radius: 50%;
+    background: radial-gradient(circle at 30% 30%, #fff 0%, var(--accent) 42%, transparent 78%);
+    box-shadow: 0 0 18px var(--accent-glow);
+    flex-shrink: 0;
+    border: 1px solid rgba(255,255,255,0.22);
+  }
+
+  .brand-title {
+    font-size: 14px;
+    font-weight: 700;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    white-space: nowrap;
+  }
+
+  .brand-sub {
+    font-size: 11px;
+    color: var(--text-dim);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .top-actions {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-shrink: 0;
+  }
+
+  .pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 6px 10px;
+    border-radius: 999px;
+    font-size: 11px;
+    font-family: var(--mono);
+    background: rgba(255,255,255,0.04);
+    border: 1px solid var(--border);
+    color: var(--text);
+  }
+
+  .pill .dot {
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: var(--emerald);
+    box-shadow: 0 0 8px var(--emerald);
+    animation: pulse 2s ease-in-out infinite;
+  }
+
+  @keyframes pulse {
+    0%, 100% { opacity: 1; transform: scale(1); }
+    50% { opacity: 0.55; transform: scale(0.85); }
+  }
+
+  .icon-btn {
+    border: 1px solid var(--border);
+    background: rgba(255,255,255,0.05);
+    color: var(--text);
+    border-radius: 10px;
+    padding: 7px 11px;
+    font-size: 12px;
+    cursor: pointer;
+    transition: 0.2s ease;
+    font-family: inherit;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+  }
+  .icon-btn:hover { border-color: var(--border-accent); background: rgba(212,175,55,0.12); }
+  .icon-btn.active { border-color: var(--emerald); background: rgba(16,185,129,0.16); color: #d1fae5; }
+
+  /* Tabs */
+  .tabs {
+    display: flex;
+    gap: 6px;
+    overflow-x: auto;
+    padding-bottom: 4px;
+    margin-bottom: 14px;
+    scrollbar-width: none;
+  }
+  .tabs::-webkit-scrollbar { display: none; }
+
+  .tab-btn {
+    flex: 1 0 auto;
+    min-width: 104px;
+    padding: 10px 14px;
+    border-radius: 12px;
+    border: 1px solid var(--border);
+    background: rgba(255,255,255,0.03);
+    color: var(--text-dim);
+    font-size: 12px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.2s ease;
+    text-align: center;
+    white-space: nowrap;
+    font-family: inherit;
+  }
+  .tab-btn:hover { color: var(--text); border-color: rgba(255,255,255,0.2); }
+  .tab-btn.active {
+    color: #0b0c10;
+    background: linear-gradient(135deg, var(--accent), #f3d27a);
+    border-color: transparent;
+    box-shadow: 0 4px 20px var(--accent-glow);
+  }
+
+  /* Views & Cards */
+  .view { display: none; }
+  .view.active { display: block; animation: fadeIn 0.28s ease; }
+
+  @keyframes fadeIn {
+    from { opacity: 0; transform: translateY(6px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  .grid-2 {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 14px;
+  }
+  @media (min-width: 820px) {
+    .grid-2 { grid-template-columns: 1.25fr 0.95fr; }
+    .grid-2.equal { grid-template-columns: 1fr 1fr; }
+  }
+
+  .grid-3 {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 12px;
+  }
+  @media (min-width: 720px) {
+    .grid-3 { grid-template-columns: repeat(3, 1fr); }
+  }
+
+  .card {
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 16px;
+    backdrop-filter: blur(18px);
+    -webkit-backdrop-filter: blur(18px);
+  }
+
+  .card-title {
+    font-size: 11px;
+    text-transform: uppercase;
+    letter-spacing: 0.14em;
+    color: var(--text-dim);
+    margin-bottom: 10px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+  }
+
+  .badge {
+    display: inline-block;
+    padding: 3px 8px;
+    border-radius: 999px;
+    font-size: 10px;
+    font-family: var(--mono);
+    border: 1px solid var(--border);
+    background: rgba(255,255,255,0.05);
+    color: var(--text);
+  }
+  .badge.gold { border-color: rgba(212,175,55,0.5); color: #f6e08a; background: rgba(212,175,55,0.12); }
+  .badge.emerald { border-color: rgba(16,185,129,0.5); color: #6ee7b7; background: rgba(16,185,129,0.12); }
+  .badge.indigo { border-color: rgba(99,102,241,0.5); color: #a5b4fc; background: rgba(99,102,241,0.12); }
+
+  /* 3D Viewport */
+  .viewport-wrap {
+    position: relative;
+    height: 360px;
+    border-radius: 14px;
+    overflow: hidden;
+    background: radial-gradient(circle at 50% 50%, #101222 0%, #050508 78%);
+    border: 1px solid rgba(255,255,255,0.08);
+  }
+  @media (min-width: 820px) {
+    .viewport-wrap { height: 420px; }
+  }
+  .viewport-wrap.glitch {
+    animation: glitchFlash 0.35s steps(2, end);
+  }
+  @keyframes glitchFlash {
+    0% { filter: hue-rotate(0deg) contrast(1); transform: translate(0, 0); }
+    25% { filter: hue-rotate(65deg) contrast(1.35); transform: translate(-3px, 2px); }
+    50% { filter: hue-rotate(-45deg) contrast(1.2); transform: translate(3px, -2px); }
+    75% { filter: hue-rotate(25deg) contrast(1.3); transform: translate(-2px, -1px); }
+    100% { filter: hue-rotate(0deg) contrast(1); transform: translate(0, 0); }
+  }
+
+  #geoCanvas {
+    width: 100%;
+    height: 100%;
+    display: block;
+    cursor: grab;
+    touch-action: none;
+  }
+  #geoCanvas:active { cursor: grabbing; }
+
+  .vp-overlay-top {
+    position: absolute;
+    top: 12px;
+    left: 12px;
+    right: 12px;
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    pointer-events: none;
+  }
+
+  .quantum-code {
+    font-family: var(--mono);
+    font-size: 13px;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    padding: 6px 10px;
+    border-radius: 10px;
+    background: rgba(5,5,8,0.72);
+    border: 1px solid rgba(212,175,55,0.4);
+    color: #f6e08a;
+  }
+
+  .vp-overlay-bottom {
+    position: absolute;
+    bottom: 12px;
+    left: 12px;
+    right: 12px;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    justify-content: center;
+  }
+
+  .shape-btn {
+    padding: 6px 11px;
+    border-radius: 999px;
+    border: 1px solid rgba(255,255,255,0.16);
+    background: rgba(5,5,8,0.72);
+    color: var(--text-dim);
+    font-size: 11px;
+    cursor: pointer;
+    backdrop-filter: blur(8px);
+    transition: 0.2s;
+    font-family: inherit;
+  }
+  .shape-btn:hover { color: var(--text); }
+  .shape-btn.active {
+    color: #fff;
+    border-color: var(--accent);
+    background: rgba(212,175,55,0.22);
+    box-shadow: 0 0 12px var(--accent-glow);
+  }
+
+  /* Buttons & Inputs */
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 7px;
+    padding: 10px 16px;
+    border-radius: 12px;
+    border: 1px solid var(--border);
+    background: rgba(255,255,255,0.06);
+    color: var(--text);
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: 0.2s ease;
+    font-family: inherit;
+  }
+  .btn:hover { background: rgba(255,255,255,0.11); border-color: rgba(255,255,255,0.22); }
+  .btn.primary {
+    background: linear-gradient(135deg, var(--gold), #b88b1e);
+    color: #0b0c10;
+    border: none;
+    box-shadow: 0 4px 18px rgba(212,175,55,0.28);
+  }
+  .btn.emerald {
+    background: linear-gradient(135deg, #10b981, #059669);
+    color: #041b13;
+    border: none;
+  }
+  .btn.active {
+    border-color: var(--emerald);
+    background: rgba(16,185,129,0.2);
+    color: #a7f3d0;
+  }
+
+  .input, select, textarea {
+    width: 100%;
+    padding: 10px 12px;
+    border-radius: 10px;
+    border: 1px solid var(--border);
+    background: rgba(5, 6, 12, 0.85);
+    color: var(--text);
+    font-size: 13px;
+    font-family: inherit;
+    outline: none;
+    transition: border-color 0.2s;
+  }
+  .input:focus, select:focus, textarea:focus { border-color: var(--accent); }
+  label.field-label {
+    display: block;
+    font-size: 11px;
+    color: var(--text-dim);
+    margin-bottom: 5px;
+    letter-spacing: 0.04em;
+  }
+
+  /* Synthesis Layers */
+  .layer-box {
+    padding: 12px 13px;
+    border-radius: 12px;
+    background: rgba(255,255,255,0.03);
+    border-left: 3px solid var(--gold);
+    margin-bottom: 10px;
+  }
+  .layer-box.shadow { border-left-color: #ef4444; }
+  .layer-box.gift { border-left-color: #10b981; }
+  .layer-box.vector { border-left-color: #6366f1; }
+  .layer-label {
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    margin-bottom: 4px;
+    color: var(--text-dim);
+  }
+  .layer-text { font-size: 13px; line-height: 1.5; color: #e5e8f2; }
+
+  /* Meter */
+  .meter-track {
+    height: 8px;
+    border-radius: 999px;
+    background: rgba(255,255,255,0.07);
+    overflow: hidden;
+    margin: 6px 0;
+  }
+  .meter-fill {
+    height: 100%;
+    border-radius: 999px;
+    background: linear-gradient(90deg, var(--indigo), var(--emerald), var(--gold));
+    transition: width 0.25s ease;
+  }
+
+  /* Bodygraph SVG */
+  .bg-wrap {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    padding: 8px 0;
+  }
+  #bodygraphSvg {
+    width: 100%;
+    max-width: 340px;
+    height: auto;
+    filter: drop-shadow(0 0 18px rgba(99,102,241,0.12));
+  }
+  .hd-center-shape {
+    cursor: pointer;
+    transition: filter 0.2s ease, transform 0.2s ease;
+  }
+  .hd-center-shape:hover { filter: brightness(1.28); }
+  .hd-channel-line { cursor: pointer; transition: stroke-width 0.2s; }
+  .hd-channel-line:hover { stroke-width: 6; }
+
+  /* Psychomatrix 3x3 */
+  .pm-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 8px;
+  }
+  .pm-cell {
+    background: rgba(255,255,255,0.035);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 12px 8px;
+    text-align: center;
+  }
+  .pm-digits {
+    font-family: var(--mono);
+    font-size: 18px;
+    font-weight: 700;
+    color: var(--gold);
+    min-height: 24px;
+    letter-spacing: 0.08em;
+  }
+  .pm-label { font-size: 10px; color: var(--text-dim); margin-top: 4px; }
+
+  /* Matrix of Destiny SVG */
+  #destinySvg { width: 100%; max-width: 330px; height: auto; display: block; margin: 0 auto; }
+  .dm-node { cursor: pointer; }
+  .dm-node circle { transition: transform 0.2s, filter 0.2s; }
+  .dm-node:hover circle { filter: brightness(1.25); }
+
+  /* Symbol Cards for Intuition Trainer */
+  .symbol-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 10px;
+  }
+  @media (min-width: 600px) {
+    .symbol-grid { grid-template-columns: repeat(4, 1fr); }
+  }
+  .symbol-card {
+    padding: 18px 10px;
+    border-radius: 14px;
+    border: 1px solid var(--border);
+    background: rgba(255,255,255,0.035);
+    text-align: center;
+    cursor: pointer;
+    transition: all 0.22s ease;
+    color: var(--text);
+    font-family: inherit;
+  }
+  .symbol-card:hover {
+    transform: translateY(-2px);
+    border-color: var(--accent);
+    background: rgba(212,175,55,0.09);
+  }
+  .symbol-card.selected {
+    border-color: var(--emerald);
+    background: rgba(16,185,129,0.16);
+    box-shadow: 0 0 20px rgba(16,185,129,0.22);
+  }
+  .symbol-glyph { font-size: 32px; display: block; margin-bottom: 6px; }
+  .symbol-name { font-size: 12px; font-weight: 600; }
+
+  .polarity-toggle {
+    display: flex;
+    gap: 8px;
+  }
+  .polarity-btn {
+    flex: 1;
+    padding: 9px;
+    border-radius: 10px;
+    border: 1px solid var(--border);
+    background: rgba(255,255,255,0.04);
+    color: var(--text-dim);
+    font-size: 12px;
+    font-weight: 600;
+    cursor: pointer;
+    font-family: inherit;
+  }
+  .polarity-btn.active.chaos {
+    border-color: #10b981;
+    background: rgba(16,185,129,0.18);
+    color: #a7f3d0;
+  }
+  .polarity-btn.active.order {
+    border-color: #d4af37;
+    background: rgba(212,175,55,0.18);
+    color: #fef08a;
+  }
+
+  /* Stat Tiles */
+  .stat-row {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 8px;
+  }
+  @media (min-width: 600px) {
+    .stat-row.four { grid-template-columns: repeat(4, 1fr); }
+  }
+  .stat-tile {
+    background: rgba(255,255,255,0.03);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 10px 12px;
+  }
+  .stat-k { font-size: 10px; color: var(--text-dim); text-transform: uppercase; letter-spacing: 0.08em; }
+  .stat-v { font-size: 17px; font-weight: 700; margin-top: 3px; font-family: var(--mono); }
+
+  /* Tables */
+  .table-wrap { overflow-x: auto; }
+  table { width: 100%; border-collapse: collapse; font-size: 12px; }
+  th, td { padding: 8px 10px; border-bottom: 1px solid var(--border); text-align: left; }
+  th { color: var(--text-dim); font-size: 10px; text-transform: uppercase; letter-spacing: 0.08em; }
+
+  /* Toast */
+  .toast {
+    position: fixed;
+    bottom: 20px;
+    left: 50%;
+    transform: translateX(-50%) translateY(90px);
+    background: rgba(18, 20, 32, 0.96);
+    border: 1px solid var(--border-accent);
+    color: var(--text);
+    padding: 10px 16px;
+    border-radius: 999px;
+    font-size: 12px;
+    z-index: 999;
+    transition: transform 0.25s ease;
+    box-shadow: 0 8px 28px rgba(0,0,0,0.55);
+    pointer-events: none;
+  }
+  .toast.show { transform: translateX(-50%) translateY(0); }
+
+  /* Passport Canvas Preview */
+  #passportCanvas {
+    width: 100%;
+    max-width: 360px;
+    height: auto;
+    border-radius: 14px;
+    border: 1px solid rgba(212,175,55,0.35);
+    display: block;
+    margin: 0 auto;
+    box-shadow: 0 10px 36px rgba(0,0,0,0.55);
+  }
+  .muted { color: var(--text-dim); font-size: 12px; line-height: 1.45; }
+  .mt-1 { margin-top: 6px; }
+  .mt-2 { margin-top: 12px; }
+  .mt-3 { margin-top: 16px; }
+  .flex-row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+  .justify-between { justify-content: space-between; }
+</style>
+</head>
+<body>
+<div class="app-shell">
+  <!-- TOPBAR -->
+  <header class="topbar">
+    <div class="brand">
+      <div class="brand-orb" id="brandOrb"></div>
+      <div>
+        <div class="brand-title">AETHER / SINGULARITY</div>
+        <div class="brand-sub" id="topUserSummary">Квантовая платформа самопознания и хаоса</div>
+      </div>
+    </div>
+    <div class="top-actions">
+      <div class="pill" title="Живая энтропия момента">
+        <span class="dot"></span>
+        <span id="entropyPctTop">25%</span>
+        <span style="color:var(--text-dim)" id="seedTop">0000</span>
+      </div>
+      <button class="icon-btn" id="quickAudioBtn" title="Включить / выключить звук Сольфеджио">♪ <span id="quickAudioHz">432 Гц</span></button>
+    </div>
+  </header>
+
+  <!-- 5-TAB NAVIGATION -->
+  <nav class="tabs" role="tablist">
+    <button class="tab-btn active" data-tab="synthesis">1. Синтез</button>
+    <button class="tab-btn" data-tab="bodygraph">2. Бодиграф</button>
+    <button class="tab-btn" data-tab="matrices">3. Матрицы</button>
+    <button class="tab-btn" data-tab="oracle">4. Оракул &amp; Интуиция</button>
+    <button class="tab-btn" data-tab="passport">5. Паспорт &amp; Практика</button>
+  </nav>
+
+  <!-- TAB 1: SYNTHESIS -->
+  <section class="view active" id="view-synthesis">
+    <div class="grid-2">
+      <div class="card" style="padding:12px;">
+        <div class="viewport-wrap" id="viewportWrap">
+          <canvas id="geoCanvas"></canvas>
+          <div class="vp-overlay-top">
+            <div class="quantum-code" id="quantumCodeBadge">—</div>
+            <span class="badge gold" id="dominantFreqBadge">432 Гц · Земля</span>
+          </div>
+          <div class="vp-overlay-bottom">
+            <button class="shape-btn active" data-shape="flower">Цветок Жизни</button>
+            <button class="shape-btn" data-shape="merkabah">Меркаба</button>
+            <button class="shape-btn" data-shape="torus">Тор</button>
+            <button class="shape-btn" data-shape="attractor">Аттрактор Хаоса</button>
+          </div>
+        </div>
+        <div class="flex-row justify-between mt-2" style="padding:0 4px;">
+          <div>
+            <div style="font-size:11px;color:var(--text-dim);">Аттрактор Лоренца (x, y, z)</div>
+            <div id="lorenzReadout" style="font-family:var(--mono);font-size:12px;color:#cbd5e1;">0.10, 0.00, 0.00</div>
+          </div>
+          <button class="btn primary" id="calibrateBtn">⚡ Калибровать частоту</button>
+        </div>
+      </div>
+
+      <div style="display:flex;flex-direction:column;gap:14px;">
+        <div class="card">
+          <div class="card-title">
+            <span>Квантовый Синтез Профиля</span>
+            <span class="badge emerald" id="hdTypeBadge">—</span>
+          </div>
+          <div id="synthesisLayers"></div>
+        </div>
+
+        <div class="card">
+          <div class="card-title">
+            <span>Живая Энтропия и Психоакустика</span>
+            <span class="badge indigo" id="micStatusBadge">Микрофон: выкл</span>
+          </div>
+          <div class="flex-row justify-between" style="font-size:12px;">
+            <span>Уровень хаоса момента</span>
+            <span id="entropyValueLabel" style="font-family:var(--mono);color:var(--emerald);">25%</span>
+          </div>
+          <div class="meter-track"><div class="meter-fill" id="entropyMeter" style="width:25%;"></div></div>
+          <div class="muted mt-1" id="resonantNotice">Двигай курсором или наклоняй устройство — траектории и звук реагируют на живой сид.</div>
+
+          <div class="flex-row mt-2">
+            <button class="btn" id="audioToggleBtn">▶ Включить дрон</button>
+            <button class="btn" id="micToggleBtn">🎙 Энтропия микрофона</button>
+          </div>
+          <div class="mt-2">
+            <label class="field-label">Бинауральный ритм (настройка интуиции)</label>
+            <div class="flex-row">
+              <button class="icon-btn active" data-binaural="off">Выкл</button>
+              <button class="icon-btn" data-binaural="alpha">Альфа 10 Гц</button>
+              <button class="icon-btn" data-binaural="theta">Тета 5.5 Гц</button>
+            </div>
+          </div>
+          <div class="mt-2">
+            <label class="field-label">Громкость звука: <span id="volLabel">35%</span></label>
+            <input type="range" id="volumeSlider" min="0" max="100" value="35" style="width:100%;accent-color:var(--gold);" />
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- TAB 2: BODYGRAPH -->
+  <section class="view" id="view-bodygraph">
+    <div class="stat-row four mb-2" style="margin-bottom:14px;">
+      <div class="stat-tile"><div class="stat-k">Тип</div><div class="stat-v" id="hdStatType" style="font-size:14px;">—</div></div>
+      <div class="stat-tile"><div class="stat-k">Профиль</div><div class="stat-v" id="hdStatProfile">—</div></div>
+      <div class="stat-tile"><div class="stat-k">Авторитет</div><div class="stat-v" id="hdStatAuth" style="font-size:13px;">—</div></div>
+      <div class="stat-tile"><div class="stat-k">Крест</div><div class="stat-v" id="hdStatCross" style="font-size:13px;">—</div></div>
+    </div>
+
+    <div class="grid-2">
+      <div class="card">
+        <div class="card-title">
+          <span>Интерактивный Бодиграф</span>
+          <span class="badge">Кликни по центру или каналу</span>
+        </div>
+        <div class="bg-wrap">
+          <svg id="bodygraphSvg" viewBox="0 0 320 470" xmlns="http://www.w3.org/2000/svg"></svg>
+        </div>
+      </div>
+
+      <div style="display:flex;flex-direction:column;gap:14px;">
+        <div class="card" id="hdInspectorCard">
+          <div class="card-title">
+            <span id="hdInspTitle">Инспектор Бодиграфа</span>
+            <span class="badge gold" id="hdInspState">—</span>
+          </div>
+          <div id="hdInspBody" class="muted">Выбери любой из 9 центров или активный канал на схеме слева, чтобы раскрыть его механику.</div>
+        </div>
+
+        <div class="card">
+          <div class="card-title">
+            <span>Активные каналы (<span id="activeChanCount">0</span>)</span>
+            <span class="badge emerald">Ворота: <span id="activeGateCount">0</span></span>
+          </div>
+          <div id="activeChannelsList" class="flex-row"></div>
+        </div>
+
+        <div class="card">
+          <div class="card-title"><span>Планетарные активации (Личность / Дизайн -88°)</span></div>
+          <div class="table-wrap">
+            <table>
+              <thead><tr><th>Планета</th><th>Личность (созн.)</th><th>Дизайн (тело)</th></tr></thead>
+              <tbody id="planetTableBody"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- TAB 3: MATRICES -->
+  <section class="view" id="view-matrices">
+    <div class="stat-row four" style="margin-bottom:14px;">
+      <div class="stat-tile"><div class="stat-k">Жизненный Путь</div><div class="stat-v" id="numLP">—</div></div>
+      <div class="stat-tile"><div class="stat-k">Число Судьбы</div><div class="stat-v" id="numDestiny">—</div></div>
+      <div class="stat-tile"><div class="stat-k">Число Души</div><div class="stat-v" id="numSoul">—</div></div>
+      <div class="stat-tile"><div class="stat-k">Личность</div><div class="stat-v" id="numPers">—</div></div>
+    </div>
+
+    <div class="grid-2 equal">
+      <div class="card">
+        <div class="card-title">
+          <span>Психоматрица Пифагора (3×3)</span>
+          <span class="badge" id="workingNumsBadge">Раб. числа: —</span>
+        </div>
+        <div class="pm-grid" id="pmGrid"></div>
+        <div class="mt-3" id="pmDensities"></div>
+      </div>
+
+      <div class="card">
+        <div class="card-title">
+          <span>Матрица Судьбы (22 Аркана)</span>
+          <span class="badge gold" id="comfortZoneBadge">Зона комфорта: —</span>
+        </div>
+        <svg id="destinySvg" viewBox="0 0 320 320" xmlns="http://www.w3.org/2000/svg"></svg>
+        <div class="mt-2" id="dmInspector" style="padding:10px 12px;border-radius:12px;background:rgba(255,255,255,0.03);border:1px solid var(--border);font-size:12px;line-height:1.45;">
+          Кликни по любому узлу Матрицы, чтобы увидеть расшифровку Аркана (Тень / Дар / Вектор).
+        </div>
+        <div class="grid-3 mt-2" id="dmSummaryLines"></div>
+      </div>
+    </div>
+
+    <div class="card mt-3">
+      <div class="card-title">
+        <span>Динамический «Тонкий План» — Шкала циклов</span>
+        <span class="badge emerald" id="cycleRefDate">—</span>
+      </div>
+      <div class="grid-3" id="cyclesCards"></div>
+    </div>
+  </section>
+
+  <!-- TAB 4: ORACLE & INTUITION -->
+  <section class="view" id="view-oracle">
+    <div class="grid-2 equal">
+      <div class="card">
+        <div class="card-title">
+          <span>Зеркало Реальности (Парсер знаков)</span>
+          <span class="badge gold">Синтез + Хаос</span>
+        </div>
+        <label class="field-label">Введи дату, время (например 13:31), число, сумму или слово-образ</label>
+        <div class="flex-row" style="flex-wrap:nowrap;">
+          <input type="text" id="oracleInput" class="input" placeholder="13:31, 444, тишина, путь..." value="13:31" />
+          <button class="btn primary" id="oracleDecodeBtn" style="flex-shrink:0;">Считать знак</button>
+        </div>
+        <div id="oracleOutput" class="mt-3"></div>
+      </div>
+
+      <div class="card">
+        <div class="card-title">
+          <span>Тренажёр Интуиции (Intuition Loop)</span>
+          <span class="badge emerald">Индекс: <span id="resonanceIdxBadge">0%</span></span>
+        </div>
+        <div class="muted">Сначала зафиксируй внутренний образ или вопрос. Затем выбери полярность и один из 4 скрытых квантовых символов ДО коллапса волны.</div>
+
+        <div class="mt-2">
+          <label class="field-label">Твоё предчувствие / образ (опционально)</label>
+          <input type="text" id="premonitionInput" class="input" placeholder="Например: чувствую вспышку золота, движение влево..." />
+        </div>
+
+        <div class="mt-2">
+          <label class="field-label">Полярность импульса</label>
+          <div class="polarity-toggle">
+            <button class="polarity-btn active chaos" data-polarity="chaos">∿ Хаос (Спонтанность)</button>
+            <button class="polarity-btn order" data-polarity="order">◈ Порядок (Структура)</button>
+          </div>
+        </div>
+
+        <div class="mt-2">
+          <label class="field-label">Выбери квантовый символ для раскрытия</label>
+          <div class="symbol-grid" id="symbolGrid"></div>
+        </div>
+
+        <div id="intuitionReveal" class="mt-2"></div>
+
+        <div class="stat-row four mt-3">
+          <div class="stat-tile"><div class="stat-k">Попыток</div><div class="stat-v" id="intTotal">0</div></div>
+          <div class="stat-tile"><div class="stat-k">Символы</div><div class="stat-v" id="intSymHits">0</div></div>
+          <div class="stat-tile"><div class="stat-k">Серия</div><div class="stat-v" id="intStreak">0</div></div>
+          <div class="stat-tile"><div class="stat-k">Рекорд</div><div class="stat-v" id="intBest">0</div></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="card mt-3">
+      <div class="card-title">
+        <span>Журнал резонанса (localStorage)</span>
+        <button class="icon-btn" id="clearIntuitionBtn">Сбросить статистику</button>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Время</th><th>Выбор</th><th>Знак поля</th><th>Результат</th><th>Сид</th><th>Заметка</th></tr></thead>
+          <tbody id="intuitionHistoryBody"></tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <!-- TAB 5: PASSPORT & PRACTICE -->
+  <section class="view" id="view-passport">
+    <div class="grid-2 equal">
+      <div style="display:flex;flex-direction:column;gap:14px;">
+        <div class="card">
+          <div class="card-title">
+            <span>Профиль и данные рождения</span>
+            <span class="badge emerald">Автосохранение</span>
+          </div>
+          <div style="display:grid;gap:10px;">
+            <div>
+              <label class="field-label">Имя / псевдоним (для Чисел Судьбы и Души)</label>
+              <input type="text" id="profName" class="input" value="Шимон Гольдфельд" />
+            </div>
+            <div class="grid-2 equal" style="gap:10px;">
+              <div>
+                <label class="field-label">Дата рождения</label>
+                <input type="date" id="profDate" class="input" value="1992-07-14" />
+              </div>
+              <div>
+                <label class="field-label">Время рождения</label>
+                <input type="time" id="profTime" class="input" value="13:31" />
+              </div>
+            </div>
+            <div>
+              <label class="field-label">Часовой пояс (UTC смещение)</label>
+              <select id="profTz">
+                <option value="-5">UTC-5</option>
+                <option value="0">UTC+0</option>
+                <option value="1">UTC+1</option>
+                <option value="2" selected>UTC+2 (Киев / Одесса, зима)</option>
+                <option value="3">UTC+3 (Киев / Одесса, лето)</option>
+                <option value="4">UTC+4</option>
+                <option value="5">UTC+5</option>
+              </select>
+            </div>
+            <div class="flex-row">
+              <button class="btn primary" id="saveProfileBtn">Сохранить и пересчитать</button>
+              <button class="btn" id="renderPassportBtn">Обновить карту</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-title">
+            <span>Ежедневная квантовая калибровка</span>
+            <span class="badge gold" id="dailyHzBadge">—</span>
+          </div>
+          <div id="dailyPracticeBox"></div>
+        </div>
+      </div>
+
+      <div class="card" style="text-align:center;">
+        <div class="card-title">
+          <span>Квантовый Паспорт (Canvas → PNG)</span>
+          <span class="badge">1080 × 1350</span>
+        </div>
+        <canvas id="passportCanvas" width="1080" height="1350"></canvas>
+        <div class="flex-row justify-between mt-3" style="justify-content:center;">
+          <button class="btn emerald" id="downloadPassportBtn">⬇ Скачать PNG-паспорт</button>
+          <button class="btn" id="copyCodeBtn">⧉ Скопировать Квантовый Код</button>
+        </div>
+      </div>
+    </div>
+  </section>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+(() => {
+  'use strict';
+
+  // =========================================================================
+  // 1. PURE MATHEMATICAL, CHAOS & KNOWLEDGE ENGINE (engine.js inline)
+  // =========================================================================
+  const SOLFEGGIO_SCALE = [
+    { hz: 396, note: 'G', name: 'Освобождение', element: 'Земля', color: '#ef4444', hexGlow: 'rgba(239,68,68,0.45)', geometry: 'merkabah', theme: 'Корневая опора и трансформация страха в действие' },
+    { hz: 417, note: 'G#', name: 'Трансмутация', element: 'Вода', color: '#f97316', hexGlow: 'rgba(249,115,22,0.45)', geometry: 'torus', theme: 'Растворение инерции и запуск перемен' },
+    { hz: 432, note: 'A', name: 'Космический Резонанс', element: 'Земля', color: '#d4af37', hexGlow: 'rgba(212,175,55,0.45)', geometry: 'flower', theme: 'Естественная гармония с полем момента' },
+    { hz: 528, note: 'C', name: 'Трансформация ДНК', element: 'Огонь', color: '#10b981', hexGlow: 'rgba(16,185,129,0.45)', geometry: 'flower', theme: 'Целостность, восстановление и творческий импульс' },
+    { hz: 639, note: 'D#', name: 'Созвучие Связей', element: 'Вода', color: '#06b6d4', hexGlow: 'rgba(6,182,212,0.45)', geometry: 'torus', theme: 'Резонанс с людьми, эмпатия и ясный диалог' },
+    { hz: 741, note: 'F#', name: 'Интуитивное Очищение', element: 'Воздух', color: '#3b82f6', hexGlow: 'rgba(59,130,246,0.45)', geometry: 'merkabah', theme: 'Прояснение ума, отделение истины от шума' },
+    { hz: 852, note: 'G#', name: 'Пробуждение Видения', element: 'Воздух', color: '#6366f1', hexGlow: 'rgba(99,102,241,0.45)', geometry: 'attractor', theme: 'Прямое считывание паттернов и глубинный синтез' },
+    { hz: 963, note: 'B', name: 'Единое Поле', element: 'Эфир', color: '#a855f7', hexGlow: 'rgba(168,85,247,0.45)', geometry: 'attractor', theme: 'Надличное присутствие и чистое сознание' }
+  ];
+
+  const RESONANT_CODES = {
+    '1331': 'Код Квантового Моста: трансформация структуры через хаос (1→3→3→1). Встреча старого и нового цикла.',
+    '1111': 'Портал Синхронности: прямая проекция намерения в поле. Выравнивание мысли, слова и импульса.',
+    '1221': 'Зеркало Решений: баланс между личным действием и принятием потока. Точка выбора маршрута.',
+    '2112': 'Резонанс Доверия: проверка связей и внутреннего ритма. Тишина точнее суеты.',
+    '3113': 'Искра Создателя: творческий выход за пределы привычных рамок и старых ролей.',
+    '1441': 'Код Устойчивой Спирали: заземление вдохновения в конкретную материальную форму.',
+    '777': 'Вектор Наблюдателя: усиленный канал интуитивного считывания и скрытых закономерностей.',
+    '888': 'Поток Бесконечности: цикл отдачи и принятия, кармическая развязка ресурса.',
+    '999': 'Точка Завершения: отпускание отработанного слоя перед новым витком спирали.'
+  };
+
+  const LETTER_MAP = {
+    A:1, J:1, S:1, 'А':1, 'И':1, 'С':1, 'Ъ':1,
+    B:2, K:2, T:2, 'Б':2, 'Й':2, 'Т':2, 'Ы':2,
+    C:3, L:3, U:3, 'В':3, 'К':3, 'У':3, 'Ь':3,
+    D:4, M:4, V:4, 'Г':4, 'Л':4, 'Ф':4, 'Э':4,
+    E:5, N:5, W:5, 'Д':5, 'М':5, 'Х':5, 'Ю':5,
+    F:6, O:6, X:6, 'Е':6, 'Ё':6, 'Н':6, 'Ц':6, 'Я':6,
+    G:7, P:7, Y:7, 'Ж':7, 'О':7, 'Ч':7,
+    H:8, Q:8, Z:8, 'З':8, 'П':8, 'Ш':8,
+    I:9, R:9, 'Р':9, 'Щ':9, 'І':9, 'Ї':9, 'Є':6, 'Ґ':4
+  };
+  const VOWELS = new Set(['A','E','I','O','U','Y','А','Е','Ё','И','О','У','Ы','Э','Ю','Я','І','Ї','Є']);
+
+  const ARCANA_DB = {
+    1: { name: 'Маг (Первооткрыватель)', element: 'Огонь', color: '#f59e0b', shadow: 'Распыление на десятки идей без завершения, манипуляция вниманием, неверие в собственную силу.', gift: 'Способность запускать реальность словом и намерением, статус проводника нового.', vector: 'Собери разрозненные импульсы в одну точку фокуса и сделай первый физический шаг.' },
+    2: { name: 'Верховная Жрица (Интуиция)', element: 'Вода', color: '#38bdf8', shadow: 'Сокрытие истины за масками, уход в пассивное ожидание, недоверие к своим чувствам.', gift: 'Глубинное считывание подтекста, дипломатия, природная чувствительность к тонкому плану.', vector: 'Слушай то, что не сказано вслух. Пауза сейчас информативнее любого спора.' },
+    3: { name: 'Императрица (Плодородие)', element: 'Земля', color: '#10b981', shadow: 'Гиперопека, контроль над близкими, застревание в бытовой рутине.', gift: 'Притяжение изобилия, эстетика, способность взращивать живые проекты.', vector: 'Убирай лишнее напряжение: ресурсы растут там, где есть красота и забота о теле.' },
+    4: { name: 'Император (Архитектор)', element: 'Огонь', color: '#ef4444', shadow: 'Жёсткость, авторитарный контроль, страх потерять опору при любом сдвиге.', gift: 'Системное лидерство, способность создавать прочные фундаменты.', vector: 'Опирайся на ясные правила, но оставь внутри системы пространство для живого хаоса.' },
+    5: { name: 'Иерофант (Учитель)', element: 'Земля', color: '#d4af37', shadow: 'Догматизм, желание всех поучать, страх выйти за рамки.', gift: 'Передача живого знания, объединение людей вокруг смысла.', vector: 'Не ищи готовых канонов — сформулируй свой закон на основе личного опыта.' },
+    6: { name: 'Влюблённые (Выбор)', element: 'Воздух', color: '#ec4899', shadow: 'Колебания, зависимость от одобрения, идеализация людей.', gift: 'Сердечный выбор, создание красивых альянсов, чувство гармонии.', vector: 'Сделай выбор не из страха потерять, а из внутреннего тепла.' },
+    7: { name: 'Колесница (Вектор Воли)', element: 'Вода', color: '#eab308', shadow: 'Воинственность, выгорание от гонки, подавление эмоций.', gift: 'Прорывное движение, умение направлять хаос в единую тягу.', vector: 'Удерживай руль спокойно: скорость работает при ясном понимании цели.' },
+    8: { name: 'Справедливость (Баланс)', element: 'Воздух', color: '#64748b', shadow: 'Осуждение, поиск виноватых, зацикленность на прошлых ошибках.', gift: 'Видение глубинной логики событий, честность, внутреннее равновесие.', vector: 'Посмотри на ситуацию как на зеркало: какая привычка притянула этот узел?' },
+    9: { name: 'Отшельник (Хранитель Света)', element: 'Земля', color: '#6366f1', shadow: 'Изоляция, снобизм ума, страх делиться глубиной.', gift: 'Мудрость, самодостаточность, свет изнутри тишины.', vector: 'Посвяти время уединению, но затем вынеси добытую искру наружу.' },
+    10: { name: 'Колесо Фортуны (Поток)', element: 'Огонь', color: '#14b8a6', shadow: 'Пассивное ожидание удачи, суета, борьба с волной.', gift: 'Чуткость к синхронности, лёгкий вход в нужные двери.', vector: 'Расслабься и лови сигналы: дверь открывается тому, кто в такте дня.' },
+    11: { name: 'Сила (Потенциал Поля)', element: 'Огонь', color: '#f97316', shadow: 'Агрессия, трудоголизм, давление на себя до истощения.', gift: 'Мягкая мощь, выносливость, укрощение бури без насилия.', vector: 'Переведи лишнее напряжение в тело, дыхание или ритмичное созидание.' },
+    12: { name: 'Повешенный (Иное Измерение)', element: 'Вода', color: '#06b6d4', shadow: 'Позиция жертвы, неспособность сказать «нет».', gift: 'Нестандартное видение, милосердие, дар служения без выгорания.', vector: 'Переверни задачу: решение прячется там, где ты ещё не смотрел.' },
+    13: { name: 'Смерть (Трансформация)', element: 'Вода', color: '#8b5cf6', shadow: 'Страх перемен, удержание мёртвых связей и проектов.', gift: 'Решительность, обновление до основания, оживление застоя.', vector: 'Отпусти один старый якорь сегодня — место заполнит новая жизнь.' },
+    14: { name: 'Умеренность (Алхимия Ритма)', element: 'Огонь', color: '#34d399', shadow: 'Нетерпеливость, внутренние качели, потеря потока.', gift: 'Искусство баланса, тонкое смешивание стихий, целительный ритм.', vector: 'Не торопи процесс: дай ингредиентам настояться в тишине.' },
+    15: { name: 'Дьявол (Испытание Тенью)', element: 'Земля', color: '#dc2626', shadow: 'Зависимости, жадность, манипуляции, залипание на драме.', gift: 'Харизма, рентген скрытых мотивов, превращение тени в топливо.', vector: 'Назови главную привязку вслух — осознанная тень теряет власть.' },
+    16: { name: 'Башня (Квантовый Скачок)', element: 'Огонь', color: '#ea580c', shadow: 'Разрушение иллюзий через кризис, сопротивление переменам.', gift: 'Смелость строить заново на правде, очищение пространства.', vector: 'Не клей скотчем то, что трещит — проектируй честный фундамент.' },
+    17: { name: 'Звезда (Свечение Сути)', element: 'Воздух', color: '#60a5fa', shadow: 'Оторванность от земли, страх проявляться, сомнения в себе.', gift: 'Чистый талант, вдохновение для многих, связь с призванием.', vector: 'Покажи свет открыто: масштаб виден в честной простоте.' },
+    18: { name: 'Луна (Зеркало Подсознания)', element: 'Вода', color: '#818cf8', shadow: 'Тревожные фантазии, иллюзии, туман и самообман.', gift: 'Мощная визуализация, магия образов, материализация намерений.', vector: 'Отделяй факты от страха, но доверяй первому чистому образу.' },
+    19: { name: 'Солнце (Щедрость Бытия)', element: 'Огонь', color: '#fbbf24', shadow: 'Самоедство, выжигающее внимание на одной цели.', gift: 'Тёплое лидерство, изобилие, способность масштабировать вокруг.', vector: 'Действуй из радости и щедрости — это открывает главные потоки.' },
+    20: { name: 'Суд (Голос Зова)', element: 'Вода', color: '#94a3b8', shadow: 'Повторение родовых сценариев, страх слышать истинный зов.', gift: 'Яснознание, исцеление корней, мощная интуиция.', vector: 'Услышь то, что зовёт впереди, не оглядываясь на старые оценки.' },
+    21: { name: 'Мир (Единство и Масштаб)', element: 'Эфир', color: '#2dd4bf', shadow: 'Узкие границы мышления, страх большого масштаба.', gift: 'Глобальное мышление, свобода, синтез культур и систем.', vector: 'Мысли шире привычной комнаты: задача переросла прежний формат.' },
+    22: { name: 'Шут (Свободный Странник)', element: 'Воздух', color: '#a855f7', shadow: 'Бегство от обязательств, хаос без вектора.', gift: 'Лёгкость духа, свобода от догм, смелость нового цикла.', vector: 'Сделай шаг в неизвестность, сохраняя ясность наблюдателя.' }
+  };
+
+  const HD_TYPES_DB = {
+    'Манифестор': { strategy: 'Информировать перед действием', signature: 'Покой', notSelf: 'Гнев', shadow: 'Сопротивление мира из-за скрытых шагов или попытка жить в чужом ритме.', gift: 'Сверхбыстрый запуск новых циклов, независимый импульс.', vector: 'Проговори намерение вслух, чтобы снять трение, и двигайся в своём темпе.' },
+    'Генератор': { strategy: 'Откликаться на жизнь', signature: 'Удовлетворение', notSelf: 'Фрустрация', shadow: 'Действия «из ума» и чужих ожиданий, ведущие к истощению.', gift: 'Неиссякаемый мотор созидания, мастерство в любимом деле.', vector: 'Жди физического телесного «да» на конкретный сигнал реальности.' },
+    'Манифестирующий Генератор': { strategy: 'Откликаться и информировать', signature: 'Удовлетворение и Покой', notSelf: 'Фрустрация и Гнев', shadow: 'Перескакивание важных шагов, распыление на шум и нетерпение.', gift: 'Квантовая скорость реализации, мультипотенциальность.', vector: 'Проверяй импульс сакральным откликом, а перед рывком кратко информируй.' },
+    'Проектор': { strategy: 'Ждать приглашения и признания', signature: 'Успех', notSelf: 'Горечь', shadow: 'Непрошенные советы и попытка работать в ритме генераторов.', gift: 'Лазерное видение систем и людей, мудрое направление энергии.', vector: 'Береги ресурс, углубляй мастерство и говори туда, где тебя слышат.' },
+    'Рефлектор': { strategy: 'Ждать лунный цикл (28 дней)', signature: 'Восторг', notSelf: 'Разочарование', shadow: 'Отождествление с чужими эмоциями и хаосом среды.', gift: 'Чистое зеркало коллективного поля, тонкая диагностика пространства.', vector: 'Выбирай чистое окружение и давай важным решениям лунный ритм.' }
+  };
+
+  const HD_PROFILES_DB = {
+    '1/3': 'Исследователь / Мученик — фундамент через личные эксперименты.',
+    '1/4': 'Исследователь / Оппортунист — глубина знаний через сеть доверия.',
+    '2/4': 'Отшельник / Оппортунист — талант, который зовут свои люди.',
+    '2/5': 'Отшельник / Еретик — дар, на который мир проецирует решение задач.',
+    '3/5': 'Мученик / Еретик — практик, превращающий хаос в рабочие схемы.',
+    '3/6': 'Мученик / Ролевая Модель — от опытов к мудрости наблюдателя.',
+    '4/6': 'Оппортунист / Ролевая Модель — доверие и живой пример целостности.',
+    '4/1': 'Оппортунист / Исследователь — редкий мост знания и союзов.',
+    '5/1': 'Еретик / Исследователь — практик кризисов с глубиной фактов.',
+    '5/2': 'Еретик / Отшельник — притягательный лидер с потребностью в тишине.',
+    '6/2': 'Ролевая Модель / Отшельник — мудрец на крыше, живой ориентир.',
+    '6/3': 'Ролевая Модель / Мученик — честный исследователь перемен.'
+  };
+
+  const HD_CENTERS_DB = {
+    Head: { name: 'Теменной (Голова)', motor: false, color: '#eab308', defined: 'Постоянный поток вопросов, идей и ментального давления.', undefined: 'Зеркало чужих мыслей: различай, какие вопросы действительно твои.' },
+    Ajna: { name: 'Аджна (Ум)', motor: false, color: '#10b981', defined: 'Устойчивый способ анализа и концептуализации.', undefined: 'Гибкий разум без жёсткой привязки к единственной догме.' },
+    Throat: { name: 'Горловой Центр', motor: false, color: '#92400e', defined: 'Последовательный голос и способ манифестации.', undefined: 'Речь сильнее всего, когда её приглашают — не спеши заполнять паузы.' },
+    G: { name: 'Центр G (Самоидентичность)', motor: false, color: '#d4af37', defined: 'Встроенный компас направления, любви и своего «Я».', undefined: 'Чувствительность к качеству места: правильная среда открывает людей.' },
+    Heart: { name: 'Сердечный (Эго / Воля)', motor: true, color: '#dc2626', defined: 'Устойчивый ресурс воли и материальных обещаний.', undefined: 'Ценность безусловна — не нужно доказывать её через надрыв.' },
+    Sacral: { name: 'Сакральный Центр', motor: true, color: '#ef4444', defined: 'Мотор жизненной энергии, творчества и телесного отклика.', undefined: 'Энергия непостоянна: важно останавливаться до истощения.' },
+    Spleen: { name: 'Селезёночный Центр', motor: false, color: '#78350f', defined: 'Постоянная интуиция безопасности и чутья момента.', undefined: 'Чуткость к чужим страхам; отпускай то, что уже небезопасно.' },
+    SolarPlexus: { name: 'Солнечное Сплетение', motor: true, color: '#b45309', defined: 'Собственная эмоциональная волна: ясность приходит во времени.', undefined: 'Эмпатический усилитель чужих эмоций — проверяй источник волны.' },
+    Root: { name: 'Корневой Центр', motor: true, color: '#9a3412', defined: 'Фиксированный ритм адреналина и устойчивость под давлением.', undefined: 'Склонность торопиться, чтобы сбросить чужое напряжение.' }
+  };
+
+  const HD_CHANNELS = [
+    [1,8,'Вдохновения','G','Throat'],[2,14,'Биения','G','Sacral'],[3,60,'Мутации','Sacral','Root'],
+    [4,63,'Логики','Ajna','Head'],[5,15,'Ритма','Sacral','G'],[6,59,'Спаривания','SolarPlexus','Sacral'],
+    [7,31,'Альфы','G','Throat'],[9,52,'Концентрации','Sacral','Root'],[10,20,'Пробуждения','G','Throat'],
+    [10,34,'Исследования','G','Sacral'],[10,57,'Совершенной Формы','G','Spleen'],[11,56,'Любознательности','Ajna','Throat'],
+    [12,22,'Открытости','Throat','SolarPlexus'],[13,33,'Свидетеля','G','Throat'],[16,48,'Таланта','Throat','Spleen'],
+    [17,62,'Принятия','Ajna','Throat'],[18,58,'Суждения','Spleen','Root'],[19,49,'Синтеза','Root','SolarPlexus'],
+    [20,34,'Харизмы','Throat','Sacral'],[20,57,'Озарения','Throat','Spleen'],[21,45,'Денежной Линии','Heart','Throat'],
+    [23,43,'Структурирования','Throat','Ajna'],[24,61,'Осознанности','Ajna','Head'],[25,51,'Инициации','G','Heart'],
+    [26,44,'Передатчика','Heart','Spleen'],[27,50,'Сохранения','Sacral','Spleen'],[28,38,'Борьбы','Spleen','Root'],
+    [29,46,'Открытия','Sacral','G'],[30,41,'Признания','SolarPlexus','Root'],[32,54,'Трансформации','Spleen','Root'],
+    [34,57,'Силы','Sacral','Spleen'],[35,36,'Мимолётности','Throat','SolarPlexus'],[37,40,'Сообщества','SolarPlexus','Heart'],
+    [39,55,'Эмоций','Root','SolarPlexus'],[42,53,'Созревания','Sacral','Root'],[47,64,'Абстракции','Ajna','Head']
+  ];
+
+  const MANDALA_GATES = [
+    41,19,13,49,30,55,37,63,22,36,25,17,21,51,42,3,
+    27,24,2,23,8,20,16,35,45,12,15,52,39,53,62,56,
+    31,33,7,4,29,59,40,64,47,6,46,18,48,57,32,50,
+    28,44,1,43,14,34,9,5,26,11,10,58,38,54,61,60
+  ];
+
+  const QUANTUM_SYMBOLS = [
+    { id: 'spiral', glyph: '◈', name: 'Спираль Порядка', polarity: 'order', color: '#d4af37', meaning: 'Структура, ясность, вызревание формы.' },
+    { id: 'wave', glyph: '∿', name: 'Волна Хаоса', polarity: 'chaos', color: '#10b981', meaning: 'Спонтанный сдвиг, открытый канал момента.' },
+    { id: 'gate', glyph: '△', name: 'Портал Импульса', polarity: 'order', color: '#6366f1', meaning: 'Решительное действие, новый цикл.' },
+    { id: 'void', glyph: '◎', name: 'Око Пустоты', polarity: 'chaos', color: '#a855f7', meaning: 'Тишина, наблюдение, скрытый знак.' }
+  ];
+
+  function mixHash(str) {
+    let h = 2166136261 >>> 0;
+    for (let i = 0; i < str.length; i++) {
+      h ^= str.charCodeAt(i);
+      h = Math.imul(h, 16777619) >>> 0;
+    }
+    h ^= h >>> 16; h = Math.imul(h, 0x85ebca6b) >>> 0;
+    h ^= h >>> 13; h = Math.imul(h, 0xc2b2ae35) >>> 0;
+    h ^= h >>> 16;
+    return h >>> 0;
+  }
+
+  class ChaosEngine {
+    constructor() {
+      this.x = 0.1; this.y = 0.0; this.z = 0.0;
+      this.sigma = 10; this.rho = 28; this.beta = 8 / 3;
+      this.pointerX = 0.5; this.pointerY = 0.5; this.velocity = 0;
+      this.tiltAlpha = 0; this.tiltBeta = 0; this.tiltGamma = 0;
+      this.micEnergy = 0; this.entropyLevel = 0.25;
+      this.currentSeed = 0; this.currentHashHex = '00000000';
+      this.trail = [];
+      this.refreshSeed('init');
+    }
+    updatePointer(nx, ny, speed) {
+      this.pointerX = Math.max(0, Math.min(1, nx));
+      this.pointerY = Math.max(0, Math.min(1, ny));
+      this.velocity = Math.min(100, this.velocity * 0.8 + speed * 0.35);
+    }
+    updateOrientation(a, b, g) { this.tiltAlpha = a || 0; this.tiltBeta = b || 0; this.tiltGamma = g || 0; }
+    updateMicEnergy(e) { this.micEnergy = Math.max(0, Math.min(1, e)); }
+    stepLorenz(dt = 0.008) {
+      const dx = this.sigma * (this.y - this.x);
+      const dy = this.x * (this.rho - this.z) - this.y;
+      const dz = this.x * this.y - this.beta * this.z;
+      this.x += dx * dt; this.y += dy * dt; this.z += dz * dt;
+      this.velocity *= 0.96;
+      this.entropyLevel = Math.max(0.12, Math.min(1,
+        0.16 + Math.min(0.55, this.velocity * 0.015) + this.micEnergy * 0.32 + Math.abs(Math.sin(this.x * 0.14)) * 0.14
+      ));
+      this.trail.push({ x: this.x, y: this.y, z: this.z });
+      if (this.trail.length > 260) this.trail.shift();
+      return { x: this.x, y: this.y, z: this.z };
+    }
+    refreshSeed(extra = '') {
+      const now = performance.now ? performance.now() : Date.now();
+      const raw = `${Date.now()}|${now.toFixed(4)}|${this.pointerX.toFixed(5)}|${this.pointerY.toFixed(5)}|${this.velocity.toFixed(3)}|${this.tiltAlpha.toFixed(2)}|${this.tiltBeta.toFixed(2)}|${this.tiltGamma.toFixed(2)}|${this.micEnergy.toFixed(4)}|${this.x.toFixed(3)}|${this.y.toFixed(3)}|${this.z.toFixed(3)}|${extra}`;
+      this.currentSeed = mixHash(raw);
+      this.currentHashHex = this.currentSeed.toString(16).toUpperCase().padStart(8, '0');
+      return { seed: this.currentSeed, hex: this.currentHashHex, entropy: this.entropyLevel };
+    }
+  }
+
+  function reduceMaster(num, keepMasters = true) {
+    let n = Math.abs(Math.trunc(num));
+    while (n > 9) {
+      if (keepMasters && (n === 11 || n === 22 || n === 33)) return n;
+      n = String(n).split('').reduce((a, d) => a + Number(d), 0);
+    }
+    return n;
+  }
+  function reduceArcana(num) {
+    let n = Math.abs(Math.trunc(num));
+    if (n === 0) return 22;
+    while (n > 22) n = String(n).split('').reduce((a, d) => a + Number(d), 0);
+    return n === 0 ? 22 : n;
+  }
+  function sumDigits(s) { return String(s).replace(/\D/g, '').split('').reduce((a, b) => a + Number(b), 0); }
+  function parseBirthDate(s) {
+    const p = (s || '1992-07-14').split('-').map(Number);
+    return { year: p[0] || 1992, month: p[1] || 7, day: p[2] || 14 };
+  }
+  function detectResonantCodes(inputStr) {
+    const clean = String(inputStr).replace(/\D/g, '');
+    const found = [];
+    for (const [code, desc] of Object.entries(RESONANT_CODES)) {
+      if (clean.includes(code)) found.push({ code, desc });
+    }
+    if (clean.length === 4 && clean[0] === clean[3] && clean[1] === clean[2] && !found.some(f => f.code === clean)) {
+      found.push({ code: clean, desc: `Зеркальный код ${clean}: момент симметрии между намерением и отражением.` });
+    }
+    return found;
+  }
+
+  function calculateNumerology(fullName, birthDateStr) {
+    const { year, month, day } = parseBirthDate(birthDateStr);
+    const rawDateStr = `${String(day).padStart(2,'0')}${String(month).padStart(2,'0')}${year}`;
+    const lifePath = reduceMaster(sumDigits(rawDateStr), true);
+    let dSum = 0, sSum = 0, pSum = 0;
+    for (const ch of (fullName || 'AETHER').toUpperCase()) {
+      const v = LETTER_MAP[ch];
+      if (!v) continue;
+      dSum += v;
+      if (VOWELS.has(ch)) sSum += v; else pSum += v;
+    }
+    const destiny = reduceMaster(dSum || lifePath, true);
+    const soul = reduceMaster(sSum || day, true);
+    const personality = reduceMaster(pSum || month, true);
+
+    // Psychomatrix
+    const dateDigits = `${day}${month}${year}`.split('').map(Number);
+    const n1 = dateDigits.reduce((a, b) => a + b, 0);
+    const n2 = String(n1).split('').reduce((a, b) => a + Number(b), 0);
+    const n3 = Math.abs(n1 - 2 * (Number(String(day)[0]) || 1));
+    const n4 = String(n3).split('').reduce((a, b) => a + Number(b), 0);
+    const counts = { 1:0,2:0,3:0,4:0,5:0,6:0,7:0,8:0,9:0 };
+    [...dateDigits, ...`${n1}${n2}${n3}${n4}`.split('').map(Number)].filter(d => d >= 1 && d <= 9).forEach(d => counts[d]++);
+    let dominantDigit = 1, maxC = -1;
+    for (let d = 1; d <= 9; d++) if (counts[d] > maxC) { maxC = counts[d]; dominantDigit = d; }
+
+    // Destiny Matrix
+    const A = reduceArcana(day), B = reduceArcana(month), C = reduceArcana(sumDigits(year));
+    const D = reduceArcana(A + B + C), E = reduceArcana(A + B + C + D);
+    const F = reduceArcana(A + B), G = reduceArcana(B + C), H = reduceArcana(C + D), I = reduceArcana(D + A);
+    const A1 = reduceArcana(A + E), B1 = reduceArcana(B + E), C1 = reduceArcana(C + E), D1 = reduceArcana(D + E);
+    const D2 = reduceArcana(D + D1);
+    const balance = reduceArcana(C1 + D1);
+    const relationship = reduceArcana(D1 + balance);
+    const money = reduceArcana(C1 + balance);
+
+    // Personal Cycles
+    const now = new Date();
+    const py = reduceMaster(reduceArcana(day) + reduceArcana(month) + sumDigits(now.getFullYear()), false);
+    const pm = reduceMaster(py + (now.getMonth() + 1), false);
+    const pd = reduceMaster(pm + now.getDate(), false);
+
+    return {
+      lifePath, destiny, soul, personality,
+      resonantCodes: detectResonantCodes(`${day}${month}${year}`),
+      psychomatrix: {
+        workingNumbers: [n1, n2, n3, n4], counts, dominantDigit,
+        rows: [
+          { name: 'Цель (1-4-7)', value: counts[1]+counts[4]+counts[7] },
+          { name: 'Семья (2-5-8)', value: counts[2]+counts[5]+counts[8] },
+          { name: 'Привычки (3-6-9)', value: counts[3]+counts[6]+counts[9] }
+        ],
+        cols: [
+          { name: 'Самооценка (1-2-3)', value: counts[1]+counts[2]+counts[3] },
+          { name: 'Финансы (4-5-6)', value: counts[4]+counts[5]+counts[6] },
+          { name: 'Талант (7-8-9)', value: counts[7]+counts[8]+counts[9] }
+        ],
+        diagonals: [
+          { name: 'Духовность (1-5-9)', value: counts[1]+counts[5]+counts[9] },
+          { name: 'Темперамент (3-5-7)', value: counts[3]+counts[5]+counts[7] }
+        ]
+      },
+      destinyMatrix: {
+        nodes: { A,B,C,D,E,F,G,H,I,A1,B1,C1,D1,D2,balance,relationship,money },
+        comfortZone: E,
+        karmicTail: [D2, D1, D],
+        relationshipLine: [D1, relationship, balance],
+        moneyLine: [balance, money, C1]
+      },
+      cycles: { personalYear: py, personalMonth: pm, personalDay: pd, refDate: now.toISOString().slice(0,10) }
+    };
+  }
+
+  function norm360(d) { let r = d % 360; return r < 0 ? r + 360 : r; }
+  function toJD(date) { return date.getTime() / 86400000 + 2440587.5; }
+  function getSunLon(jd) {
+    const T = (jd - 2451545.0) / 36525.0;
+    const L0 = norm360(280.46646 + 36000.76983 * T + 0.0003032 * T * T);
+    const M = norm360(357.52911 + 35999.05029 * T - 0.0001537 * T * T) * Math.PI / 180;
+    const C = (1.914602 - 0.004817 * T) * Math.sin(M) + 0.019993 * Math.sin(2*M) + 0.000289 * Math.sin(3*M);
+    return norm360(L0 + C);
+  }
+  function getPlanets(jd) {
+    const T = (jd - 2451545.0) / 36525.0;
+    const sun = getSunLon(jd);
+    return {
+      Sun: sun,
+      Earth: norm360(sun + 180),
+      Moon: norm360(218.3164 + 481267.8812 * T + 6.2886 * Math.sin(norm360(134.963 + 477198.867 * T) * Math.PI / 180)),
+      NorthNode: norm360(125.04452 - 1934.136261 * T),
+      SouthNode: norm360(305.04452 - 1934.136261 * T),
+      Mercury: norm360(sun + 22.8 * Math.sin((252.2509 + 149472.6746 * T - sun) * Math.PI / 180)),
+      Venus: norm360(sun + 46.2 * Math.sin((181.9798 + 58517.8157 * T - sun) * Math.PI / 180)),
+      Mars: norm360(355.433 + 19140.2993 * T + 10.69 * Math.sin((19.373 + 19139.485 * T) * Math.PI / 180)),
+      Jupiter: norm360(34.3515 + 3034.9057 * T + 5.55 * Math.sin((20.02 + 3034.696 * T) * Math.PI / 180)),
+      Saturn: norm360(50.0774 + 1222.1138 * T + 6.40 * Math.sin((317.02 + 1221.551 * T) * Math.PI / 180)),
+      Uranus: norm360(314.055 + 428.4669 * T),
+      Neptune: norm360(304.348 + 218.4862 * T),
+      Pluto: norm360(238.929 + 145.1781 * T)
+    };
+  }
+  function findDesignJD(birthJd) {
+    const target = norm360(getSunLon(birthJd) - 88.0);
+    let jd = birthJd - 88.7;
+    for (let i = 0; i < 12; i++) {
+      let diff = target - getSunLon(jd);
+      if (diff > 180) diff -= 360;
+      if (diff < -180) diff += 360;
+      jd += diff / 0.985647;
+      if (Math.abs(diff) < 0.0005) break;
+    }
+    return jd;
+  }
+  function lonToGate(deg) {
+    const offset = norm360(deg - 302.0);
+    const gateSize = 360 / 64;
+    const gi = Math.floor(offset / gateSize);
+    const line = Math.floor((offset - gi * gateSize) / (gateSize / 6)) + 1;
+    return { gate: MANDALA_GATES[gi % 64], line: Math.min(6, Math.max(1, line)), deg: deg.toFixed(1) };
+  }
+  function calculateHD(dateStr, timeStr, tz) {
+    const { year, month, day } = parseBirthDate(dateStr);
+    const [hh, mm] = (timeStr || '12:00').split(':').map(n => Number(n) || 0);
+    const pJd = toJD(new Date(Date.UTC(year, month - 1, day, hh, mm) - tz * 3600000));
+    const dJd = findDesignJD(pJd);
+    const pL = getPlanets(pJd), dL = getPlanets(dJd);
+    const personality = {}, design = {}, activeGates = new Set();
+    for (const k of Object.keys(pL)) {
+      personality[k] = lonToGate(pL[k]);
+      design[k] = lonToGate(dL[k]);
+      activeGates.add(personality[k].gate);
+      activeGates.add(design[k].gate);
+    }
+    const definedCenters = new Set(), activeChannels = [], adj = {};
+    const addE = (a, b) => { (adj[a] ||= new Set()).add(b); (adj[b] ||= new Set()).add(a); };
+    for (const [gA, gB, name, cA, cB] of HD_CHANNELS) {
+      if (activeGates.has(gA) && activeGates.has(gB)) {
+        activeChannels.push({ gates: [gA, gB], label: `${gA}-${gB}`, name, centers: [cA, cB] });
+        definedCenters.add(cA); definedCenters.add(cB); addE(cA, cB);
+      }
+    }
+    const connected = (s, t) => {
+      if (!adj[s]) return false;
+      const seen = new Set([s]), q = [s];
+      while (q.length) {
+        const cur = q.shift();
+        if (cur === t) return true;
+        for (const n of adj[cur] || []) if (!seen.has(n)) { seen.add(n); q.push(n); }
+      }
+      return false;
+    };
+    const hasSacral = definedCenters.has('Sacral');
+    const motorToThroat = ['Sacral','Heart','SolarPlexus','Root'].some(m => definedCenters.has(m) && connected(m, 'Throat'));
+    let type = 'Рефлектор';
+    if (definedCenters.size > 0) {
+      if (hasSacral) type = motorToThroat ? 'Манифестирующий Генератор' : 'Генератор';
+      else type = motorToThroat ? 'Манифестор' : 'Проектор';
+    }
+    let authority = 'Лунный (28 дней)';
+    if (definedCenters.has('SolarPlexus')) authority = 'Эмоциональный';
+    else if (hasSacral) authority = 'Сакральный';
+    else if (definedCenters.has('Spleen')) authority = 'Селезёночный';
+    else if (definedCenters.has('Heart') && type !== 'Рефлектор') authority = 'Эго (Воля)';
+    else if (definedCenters.has('G')) authority = 'Самопроецируемый';
+    else if (definedCenters.has('Ajna') || definedCenters.has('Head')) authority = 'Ментальный';
+    const profile = `${personality.Sun.line}/${design.Sun.line}`;
+    return {
+      type, authority, profile,
+      profileDesc: HD_PROFILES_DB[profile] || 'Уникальная гармония линий.',
+      incarnationCross: `${personality.Sun.gate}/${personality.Earth.gate} | ${design.Sun.gate}/${design.Earth.gate}`,
+      strategy: HD_TYPES_DB[type].strategy,
+      signature: HD_TYPES_DB[type].signature,
+      notSelf: HD_TYPES_DB[type].notSelf,
+      definedCenters: Array.from(definedCenters),
+      activeGates: Array.from(activeGates).sort((a,b)=>a-b),
+      activeChannels, personality, design
+    };
+  }
+
+  function mapSolfeggio(v) { return SOLFEGGIO_SCALE[Math.abs(Math.trunc(v)) % SOLFEGGIO_SCALE.length]; }
+
+  // =========================================================================
+  // 2. PSYCHOACOUSTIC ENGINE (Web Audio API)
+  // =========================================================================
+  class SoundEngine {
+    constructor() {
+      this.ctx = null;
+      this.playing = false;
+      this.binauralMode = 'off';
+      this.baseHz = 432;
+      this.volume = 0.35;
+      this.nodes = null;
+      this.micStream = null;
+      this.micAnalyser = null;
+      this.micData = null;
+    }
+    ensureCtx() {
+      if (!this.ctx) {
+        const AC = window.AudioContext || window.webkitAudioContext;
+        if (!AC) return null;
+        this.ctx = new AC();
+      }
+      if (this.ctx.state === 'suspended') this.ctx.resume();
+      return this.ctx;
+    }
+    start(hz) {
+      this.baseHz = hz || this.baseHz;
+      const ctx = this.ensureCtx();
+      if (!ctx) return;
+      this.stop(true);
+      const master = ctx.createGain();
+      master.gain.setValueAtTime(0.001, ctx.currentTime);
+      master.gain.exponentialRampToValueAtTime(Math.max(0.005, this.volume * 0.22), ctx.currentTime + 0.6);
+      master.connect(ctx.destination);
+
+      const drone = ctx.createOscillator();
+      drone.type = 'sine';
+      drone.frequency.setValueAtTime(this.baseHz, ctx.currentTime);
+      const sub = ctx.createOscillator();
+      sub.type = 'triangle';
+      sub.frequency.setValueAtTime(this.baseHz / 2, ctx.currentTime);
+      const subGain = ctx.createGain();
+      subGain.gain.value = 0.16;
+      const filter = ctx.createBiquadFilter();
+      filter.type = 'lowpass';
+      filter.frequency.value = this.baseHz * 2.2;
+
+      drone.connect(filter);
+      sub.connect(subGain); subGain.connect(filter);
+      filter.connect(master);
+
+      // Binaural stereo pair
+      const oscL = ctx.createOscillator(), oscR = ctx.createOscillator();
+      const gainBin = ctx.createGain();
+      gainBin.gain.value = this.binauralMode === 'off' ? 0 : 0.28;
+      const beat = this.binauralMode === 'alpha' ? 10 : this.binauralMode === 'theta' ? 5.5 : 0;
+      const carrier = Math.max(180, this.baseHz / 2);
+      oscL.frequency.value = carrier;
+      oscR.frequency.value = carrier + beat;
+      if (ctx.createStereoPanner) {
+        const panL = ctx.createStereoPanner(), panR = ctx.createStereoPanner();
+        panL.pan.value = -1; panR.pan.value = 1;
+        oscL.connect(panL); panL.connect(gainBin);
+        oscR.connect(panR); panR.connect(gainBin);
+      } else {
+        oscL.connect(gainBin); oscR.connect(gainBin);
+      }
+      gainBin.connect(master);
+
+      drone.start(); sub.start(); oscL.start(); oscR.start();
+      this.nodes = { master, drone, sub, oscL, oscR, gainBin, filter };
+      this.playing = true;
+    }
+    stop(silent) {
+      if (!this.nodes || !this.ctx) { this.playing = false; return; }
+      const { master, drone, sub, oscL, oscR } = this.nodes;
+      const t = this.ctx.currentTime;
+      try {
+        master.gain.cancelScheduledValues(t);
+        master.gain.setValueAtTime(Math.max(0.001, master.gain.value), t);
+        master.gain.exponentialRampToValueAtTime(0.0001, t + 0.18);
+        setTimeout(() => {
+          [drone, sub, oscL, oscR].forEach(o => { try { o.stop(); } catch (e) {} });
+        }, 220);
+      } catch (e) {}
+      this.nodes = null;
+      if (!silent) this.playing = false;
+    }
+    setVolume(pct) {
+      this.volume = pct / 100;
+      if (this.nodes && this.ctx) {
+        this.nodes.master.gain.setTargetAtTime(Math.max(0.001, this.volume * 0.22), this.ctx.currentTime, 0.08);
+      }
+    }
+    setBinaural(mode) {
+      this.binauralMode = mode;
+      if (this.nodes && this.ctx) {
+        const beat = mode === 'alpha' ? 10 : mode === 'theta' ? 5.5 : 0;
+        const carrier = Math.max(180, this.baseHz / 2);
+        this.nodes.oscL.frequency.setTargetAtTime(carrier, this.ctx.currentTime, 0.1);
+        this.nodes.oscR.frequency.setTargetAtTime(carrier + beat, this.ctx.currentTime, 0.1);
+        this.nodes.gainBin.gain.setTargetAtTime(mode === 'off' ? 0 : 0.28, this.ctx.currentTime, 0.12);
+      }
+    }
+    chime(freq = this.baseHz, duration = 0.28) {
+      const ctx = this.ensureCtx();
+      if (!ctx) return;
+      const osc = ctx.createOscillator(), g = ctx.createGain();
+      osc.type = 'sine';
+      osc.frequency.setValueAtTime(freq, ctx.currentTime);
+      osc.frequency.exponentialRampToValueAtTime(freq * 1.5, ctx.currentTime + duration);
+      g.gain.setValueAtTime(0.001, ctx.currentTime);
+      g.gain.exponentialRampToValueAtTime(Math.max(0.02, this.volume * 0.12), ctx.currentTime + 0.02);
+      g.gain.exponentialRampToValueAtTime(0.0001, ctx.currentTime + duration);
+      osc.connect(g); g.connect(ctx.destination);
+      osc.start(); osc.stop(ctx.currentTime + duration + 0.02);
+    }
+    async toggleMic() {
+      if (this.micStream) {
+        this.micStream.getTracks().forEach(t => t.stop());
+        this.micStream = null; this.micAnalyser = null; this.micData = null;
+        return false;
+      }
+      if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) return null;
+      const ctx = this.ensureCtx();
+      try {
+        this.micStream = await navigator.mediaDevices.getUserMedia({ audio: true });
+        const src = ctx.createMediaStreamSource(this.micStream);
+        this.micAnalyser = ctx.createAnalyser();
+        this.micAnalyser.fftSize = 64;
+        this.micData = new Uint8Array(this.micAnalyser.frequencyBinCount);
+        src.connect(this.micAnalyser);
+        return true;
+      } catch (e) {
+        return false;
+      }
+    }
+    readMicEnergy() {
+      if (!this.micAnalyser || !this.micData) return 0;
+      this.micAnalyser.getByteFrequencyData(this.micData);
+      let sum = 0;
+      for (let i = 0; i < this.micData.length; i++) sum += this.micData[i];
+      return Math.min(1, sum / (this.micData.length * 140));
+    }
+  }
+
+  // =========================================================================
+  // 3. STATE & STORAGE HELPERS
+  // =========================================================================
+  const STORAGE_PROFILE = 'aether_profile_v1';
+  const STORAGE_INTUITION = 'aether_intuition_stats_v1';
+  const loadJSON = (k, fallback) => {
+    try { const r = localStorage.getItem(k); return r ? JSON.parse(r) : fallback; } catch (e) { return fallback; }
+  };
+  const saveJSON = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} };
+
+  const chaos = new ChaosEngine();
+  const sound = new SoundEngine();
+
+  let userProfileInput = loadJSON(STORAGE_PROFILE, {
+    name: 'Шимон Гольдфельд',
+    birthDate: '1992-07-14',
+    birthTime: '13:31',
+    tzOffset: 2
+  });
+  let state = null;
+  let currentShape = 'flower';
+  let currentPolarity = 'chaos';
+  let rotX = 0.35, rotY = 0.2, dragActive = false, lastDragX = 0, lastDragY = 0;
+  let lastPtrTime = 0, lastPtrX = 0, lastPtrY = 0;
+  let stars = [];
+  let toastTimer = null;
+
+  function showToast(msg) {
+    const el = document.getElementById('toast');
+    el.textContent = msg;
+    el.classList.add('show');
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => el.classList.remove('show'), 2400);
+  }
+
+  function triggerGlitch() {
+    const wrap = document.getElementById('viewportWrap');
+    wrap.classList.remove('glitch');
+    void wrap.offsetWidth;
+    wrap.classList.add('glitch');
+  }
+
+  function recomputeProfile() {
+    const numerology = calculateNumerology(userProfileInput.name, userProfileInput.birthDate);
+    const hd = calculateHD(userProfileInput.birthDate, userProfileInput.birthTime, Number(userProfileInput.tzOffset));
+    const comfort = numerology.destinyMatrix.comfortZone;
+    const comfortArcana = ARCANA_DB[comfort] || ARCANA_DB[10];
+    const hdMeta = HD_TYPES_DB[hd.type];
+    const entropy = chaos.refreshSeed(`${userProfileInput.name}:${userProfileInput.birthDate}`);
+    const dominantFreq = SOLFEGGIO_SCALE[(numerology.lifePath + comfort + numerology.psychomatrix.dominantDigit + hd.personality.Sun.gate) % SOLFEGGIO_SCALE.length];
+
+    const typeCode = hd.type === 'Манифестирующий Генератор' ? 'MG' : hd.type === 'Генератор' ? 'G' : hd.type === 'Проектор' ? 'P' : hd.type === 'Манифестор' ? 'M' : 'R';
+    const quantumCode = `${typeCode}-${String(numerology.lifePath).padStart(2,'0')}.${String(comfort).padStart(2,'0')}-${hd.profile.replace('/','')} · ${entropy.hex.slice(0,4)}`;
+
+    const dayCycle = numerology.cycles.personalDay;
+    const dayArcana = ARCANA_DB[reduceArcana(dayCycle + comfort)] || ARCANA_DB[1];
+
+    state = {
+      user: userProfileInput, numerology, hd, comfortArcana, dominantFreq, entropy, quantumCode,
+      layers: {
+        shadow: `${hdMeta.shadow} Через Аркан ${comfort} (${comfortArcana.name}): ${comfortArcana.shadow}`,
+        gift: `${hdMeta.gift} В опоре на Путь ${numerology.lifePath} и ${comfort} Аркан: ${comfortArcana.gift}`,
+        vector: `Стратегия «${hd.strategy}» + ${dominantFreq.hz} Гц (${dominantFreq.element}). ${comfortArcana.vector}`
+      },
+      dailyPractice: {
+        focus: `${dayArcana.name} (Личный день ${dayCycle})`,
+        hz: mapSolfeggio(dayCycle + entropy.seed).hz,
+        duration: `${3 + (dayCycle % 5)} мин`,
+        instruction: `Включи ${dominantFreq.hz} Гц, закрой глаза и держи внимание на ровном дыхании. ${dayArcana.vector}`
+      }
+    };
+
+    document.documentElement.style.setProperty('--accent', dominantFreq.color);
+    document.documentElement.style.setProperty('--accent-glow', dominantFreq.hexGlow);
+    sound.baseHz = dominantFreq.hz;
+    renderAll();
+  }
+
+  // =========================================================================
+  // 4. 3D SACRED GEOMETRY RENDERER (High-DPI Canvas 3D Projection)
+  // =========================================================================
+  const geoCanvas = document.getElementById('geoCanvas');
+  const gCtx = geoCanvas.getContext('2d');
+
+  function resizeGeoCanvas() {
+    const rect = geoCanvas.parentElement.getBoundingClientRect();
+    const dpr = Math.min(2, window.devicePixelRatio || 1);
+    geoCanvas.width = Math.max(300, Math.floor(rect.width * dpr));
+    geoCanvas.height = Math.max(240, Math.floor(rect.height * dpr));
+    gCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    if (!stars.length) {
+      for (let i = 0; i < 90; i++) {
+        stars.push({
+          x: (Math.random() - 0.5) * 2.2,
+          y: (Math.random() - 0.5) * 2.2,
+          z: Math.random() * 2 + 0.5,
+          r: Math.random() * 1.4 + 0.4
+        });
+      }
+    }
+  }
+
+  function proj(x, y, z, w, h, scale = 1, rx = rotX, ry = rotY) {
+    const cy = Math.cos(ry), sy = Math.sin(ry);
+    const cx = Math.cos(rx), sx = Math.sin(rx);
+    let x1 = x * cy - z * sy;
+    let z1 = x * sy + z * cy;
+    let y2 = y * cx - z1 * sx;
+    let z2 = y * sx + z1 * cx;
+    const dist = 3.8;
+    const p = dist / Math.max(0.5, dist + z2);
+    return { x: w / 2 + x1 * scale * p, y: h / 2 + y2 * scale * p, z: z2, p };
+  }
+
+  function render3D(t) {
+    const w = geoCanvas.clientWidth || 400;
+    const h = geoCanvas.clientHeight || 360;
+    const scale = Math.min(w, h) * 0.34;
+    const ent = chaos.entropyLevel;
+    const accent = state ? state.dominantFreq.color : '#d4af37';
+
+    // Update Lorenz
+    chaos.stepLorenz(0.0085 + ent * 0.004);
+    const micE = sound.readMicEnergy();
+    chaos.updateMicEnergy(micE);
+
+    if (!dragActive) {
+      rotY += 0.004 + ent * 0.008;
+      rotX += 0.0018 + Math.sin(t * 0.0005) * 0.002;
+    }
+
+    gCtx.clearRect(0, 0, w, h);
+
+    // Subtle radial aura
+    const aura = gCtx.createRadialGradient(w / 2, h / 2, 10, w / 2, h / 2, Math.max(w, h) * 0.55);
+    aura.addColorStop(0, accent + '26');
+    aura.addColorStop(0.5, 'rgba(99,102,241,0.06)');
+    aura.addColorStop(1, 'rgba(5,5,8,0)');
+    gCtx.fillStyle = aura;
+    gCtx.fillRect(0, 0, w, h);
+
+    // Starfield dust reacting to entropy
+    gCtx.fillStyle = 'rgba(255,255,255,0.45)';
+    for (const s of stars) {
+      const p = proj(s.x, s.y, s.z - 1.5, w, h, scale * 1.6, rotX * 0.3, rotY * 0.25);
+      gCtx.beginPath();
+      gCtx.arc(p.x, p.y, s.r * p.p, 0, Math.PI * 2);
+      gCtx.fill();
+    }
+
+    gCtx.save();
+    gCtx.lineCap = 'round';
+    gCtx.lineJoin = 'round';
+
+    const jitter = (idx) => Math.sin(t * 0.003 + idx * 1.7) * ent * 0.08;
+
+    if (currentShape === 'flower') {
+      // 3D Sacred Flower of Life rings
+      const rings = 7;
+      for (let r = 0; r < rings; r++) {
+        const ang = (r / (rings - 1)) * Math.PI * 2;
+        const cx = r === 0 ? 0 : Math.cos(ang) * 0.52;
+        const cy = r === 0 ? 0 : Math.sin(ang) * 0.52;
+        const cz = r === 0 ? 0 : Math.sin(t * 0.001 + r) * 0.14 * (1 + ent);
+        gCtx.beginPath();
+        for (let i = 0; i <= 48; i++) {
+          const th = (i / 48) * Math.PI * 2;
+          const px = cx + Math.cos(th) * (0.52 + jitter(i + r) * 0.3);
+          const py = cy + Math.sin(th) * (0.52 + jitter(i + r) * 0.3);
+          const pt = proj(px, py, cz, w, h, scale);
+          if (i === 0) gCtx.moveTo(pt.x, pt.y); else gCtx.lineTo(pt.x, pt.y);
+        }
+        gCtx.strokeStyle = r % 2 === 0 ? accent : '#10b981';
+        gCtx.globalAlpha = r === 0 ? 0.9 : 0.58;
+        gCtx.lineWidth = r === 0 ? 1.8 : 1.2;
+        gCtx.stroke();
+      }
+      // Crossed meridian halo
+      for (let m = 0; m < 3; m++) {
+        gCtx.beginPath();
+        for (let i = 0; i <= 64; i++) {
+          const th = (i / 64) * Math.PI * 2;
+          const p = proj(Math.cos(th) * 1.05, Math.sin(th) * 1.05 * Math.cos(m), Math.sin(th) * 1.05 * Math.sin(m), w, h, scale);
+          if (i === 0) gCtx.moveTo(p.x, p.y); else gCtx.lineTo(p.x, p.y);
+        }
+        gCtx.strokeStyle = '#6366f1';
+        gCtx.globalAlpha = 0.28;
+        gCtx.lineWidth = 1;
+        gCtx.stroke();
+      }
+    } else if (currentShape === 'merkabah') {
+      // Interlocked counter-rotating Star Tetrahedrons
+      const drawTetra = (flip, col, speedOff) => {
+        const s = 0.95;
+        const raw = flip
+          ? [[s,s,s],[s,-s,-s],[-s,s,-s],[-s,-s,s]]
+          : [[-s,-s,-s],[-s,s,s],[s,-s,s],[s,s,-s]];
+        const pts = raw.map((v, i) => proj(v[0]*(1+jitter(i)), v[1]*(1+jitter(i+3)), v[2]*(1+jitter(i+5)), w, h, scale * 0.78, rotX + speedOff, rotY - speedOff * flip));
+        const edges = [[0,1],[0,2],[0,3],[1,2],[1,3],[2,3]];
+        gCtx.strokeStyle = col;
+        gCtx.lineWidth = 2;
+        gCtx.globalAlpha = 0.85;
+        for (const [a, b] of edges) {
+          gCtx.beginPath();
+          gCtx.moveTo(pts[a].x, pts[a].y);
+          gCtx.lineTo(pts[b].x, pts[b].y);
+          gCtx.stroke();
+        }
+        gCtx.fillStyle = col;
+        for (const pt of pts) {
+          gCtx.beginPath(); gCtx.arc(pt.x, pt.y, 4 * pt.p, 0, Math.PI * 2); gCtx.fill();
+        }
+      };
+      drawTetra(1, accent, t * 0.0005);
+      drawTetra(-1, '#10b981', -t * 0.0004);
+    } else if (currentShape === 'torus') {
+      // Parametric dynamic Torus
+      const R = 0.76, rTube = 0.32;
+      const segU = 24, segV = 14;
+      gCtx.lineWidth = 1.05;
+      for (let i = 0; i < segU; i++) {
+        const u = (i / segU) * Math.PI * 2;
+        gCtx.beginPath();
+        for (let j = 0; j <= segV; j++) {
+          const v = (j / segV) * Math.PI * 2;
+          const warp = 1 + Math.sin(u * 3 + t * 0.002) * ent * 0.14;
+          const x = (R + rTube * Math.cos(v)) * Math.cos(u) * warp;
+          const y = (R + rTube * Math.cos(v)) * Math.sin(u) * warp;
+          const z = rTube * Math.sin(v) * warp;
+          const pt = proj(x, y, z, w, h, scale);
+          if (j === 0) gCtx.moveTo(pt.x, pt.y); else gCtx.lineTo(pt.x, pt.y);
+        }
+        gCtx.strokeStyle = i % 2 === 0 ? accent : '#6366f1';
+        gCtx.globalAlpha = 0.55;
+        gCtx.stroke();
+      }
+      for (let j = 0; j < segV; j += 2) {
+        const v = (j / segV) * Math.PI * 2;
+        gCtx.beginPath();
+        for (let i = 0; i <= segU; i++) {
+          const u = (i / segU) * Math.PI * 2;
+          const x = (R + rTube * Math.cos(v)) * Math.cos(u);
+          const y = (R + rTube * Math.cos(v)) * Math.sin(u);
+          const z = rTube * Math.sin(v);
+          const pt = proj(x, y, z, w, h, scale);
+          if (i === 0) gCtx.moveTo(pt.x, pt.y); else gCtx.lineTo(pt.x, pt.y);
+        }
+        gCtx.strokeStyle = '#10b981';
+        gCtx.globalAlpha = 0.34;
+        gCtx.stroke();
+      }
+    } else {
+      // Live 3D Lorenz Chaos Attractor
+      const trail = chaos.trail;
+      if (trail.length > 2) {
+        for (let i = 1; i < trail.length; i++) {
+          const a = trail[i - 1], b = trail[i];
+          const p1 = proj(a.x * 0.045, a.y * 0.045, (a.z - 25) * 0.045, w, h, scale * 1.15);
+          const p2 = proj(b.x * 0.045, b.y * 0.045, (b.z - 25) * 0.045, w, h, scale * 1.15);
+          gCtx.beginPath();
+          gCtx.moveTo(p1.x, p1.y);
+          gCtx.lineTo(p2.x, p2.y);
+          const alpha = i / trail.length;
+          gCtx.strokeStyle = alpha > 0.65 ? accent : alpha > 0.3 ? '#10b981' : '#6366f1';
+          gCtx.globalAlpha = alpha * 0.95;
+          gCtx.lineWidth = 1.2 + alpha * 1.8;
+          gCtx.stroke();
+        }
+        const head = trail[trail.length - 1];
+        const hp = proj(head.x * 0.045, head.y * 0.045, (head.z - 25) * 0.045, w, h, scale * 1.15);
+        gCtx.globalAlpha = 1;
+        gCtx.fillStyle = '#fff';
+        gCtx.beginPath(); gCtx.arc(hp.x, hp.y, 4.5, 0, Math.PI * 2); gCtx.fill();
+      }
+    }
+    gCtx.restore();
+
+    // Update live entropy DOM every frame (lightweight)
+    const entPct = Math.round(ent * 100);
+    document.getElementById('entropyPctTop').textContent = `${entPct}%`;
+    document.getElementById('entropyValueLabel').textContent = `${entPct}%`;
+    document.getElementById('entropyMeter').style.width = `${entPct}%`;
+    document.getElementById('lorenzReadout').textContent = `${chaos.x.toFixed(2)}, ${chaos.y.toFixed(2)}, ${chaos.z.toFixed(2)}`;
+    if (Math.floor(t / 1200) !== Math.floor((t - 16) / 1200)) {
+      const s = chaos.refreshSeed();
+      document.getElementById('seedTop').textContent = s.hex.slice(0, 4);
+    }
+
+    requestAnimationFrame(render3D);
+  }
+
+  // Pointer & Tilt Entropy tracking
+  window.addEventListener('pointermove', (e) => {
+    const now = performance.now();
+    const dt = Math.max(8, now - lastPtrTime);
+    const dx = e.clientX - lastPtrX, dy = e.clientY - lastPtrY;
+    const speed = Math.hypot(dx, dy) / dt * 18;
+    lastPtrTime = now; lastPtrX = e.clientX; lastPtrY = e.clientY;
+    chaos.updatePointer(e.clientX / window.innerWidth, e.clientY / window.innerHeight, speed);
+  }, { passive: true });
+
+  window.addEventListener('deviceorientation', (e) => {
+    chaos.updateOrientation(e.alpha, e.beta, e.gamma);
+  }, true);
+
+  geoCanvas.addEventListener('pointerdown', (e) => {
+    dragActive = true; lastDragX = e.clientX; lastDragY = e.clientY;
+  });
+  window.addEventListener('pointermove', (e) => {
+    if (!dragActive) return;
+    rotY += (e.clientX - lastDragX) * 0.009;
+    rotX += (e.clientY - lastDragY) * 0.009;
+    lastDragX = e.clientX; lastDragY = e.clientY;
+  });
+  window.addEventListener('pointerup', () => { dragActive = false; });
+
+  // =========================================================================
+  // 5. RENDER FUNCTIONS FOR ALL 5 TABS
+  // =========================================================================
+  function renderAll() {
+    if (!state) return;
+    renderSynthesis();
+    renderBodygraph();
+    renderMatrices();
+    renderOracleDefaults();
+    renderIntuitionUI();
+    renderPassportPractice();
+    drawPassportCanvas();
+  }
+
+  function renderSynthesis() {
+    document.getElementById('topUserSummary').textContent = `${state.user.name} · ${state.hd.type} (${state.hd.profile})`;
+    document.getElementById('quantumCodeBadge').textContent = state.quantumCode;
+    document.getElementById('dominantFreqBadge').textContent = `${state.dominantFreq.hz} Гц · ${state.dominantFreq.element}`;
+    document.getElementById('quickAudioHz').textContent = `${state.dominantFreq.hz} Гц`;
+    document.getElementById('hdTypeBadge').textContent = `${state.hd.type} ${state.hd.profile}`;
+
+    const layers = document.getElementById('synthesisLayers');
+    layers.innerHTML = `
+      <div class="layer-box shadow">
+        <div class="layer-label">Тень / Хаос</div>
+        <div class="layer-text">${state.layers.shadow}</div>
+      </div>
+      <div class="layer-box gift">
+        <div class="layer-label">Дар / Потенциал</div>
+        <div class="layer-text">${state.layers.gift}</div>
+      </div>
+      <div class="layer-box vector" style="margin-bottom:0;">
+        <div class="layer-label">Вектор Интуиции / Ключевой образ</div>
+        <div class="layer-text">${state.layers.vector}</div>
+      </div>
+    `;
+
+    if (state.numerology.resonantCodes.length) {
+      document.getElementById('resonantNotice').innerHTML = `Обнаружен резонансный код в дате: <strong style="color:var(--gold);">${state.numerology.resonantCodes[0].code}</strong> — ${state.numerology.resonantCodes[0].desc}`;
+    }
+  }
+
+  const CENTER_POS = {
+    Head: { x: 160, y: 42, shape: 'tri-up' },
+    Ajna: { x: 160, y: 108, shape: 'tri-down' },
+    Throat: { x: 160, y: 174, shape: 'square' },
+    G: { x: 160, y: 248, shape: 'diamond' },
+    Heart: { x: 224, y: 266, shape: 'tri-small' },
+    Spleen: { x: 68, y: 312, shape: 'tri-right' },
+    Sacral: { x: 160, y: 332, shape: 'square' },
+    SolarPlexus: { x: 252, y: 312, shape: 'tri-left' },
+    Root: { x: 160, y: 416, shape: 'square' }
+  };
+
+  function renderBodygraph() {
+    const hd = state.hd;
+    document.getElementById('hdStatType').textContent = hd.type;
+    document.getElementById('hdStatProfile').textContent = hd.profile;
+    document.getElementById('hdStatAuth').textContent = hd.authority;
+    document.getElementById('hdStatCross').textContent = hd.incarnationCross;
+    document.getElementById('activeChanCount').textContent = hd.activeChannels.length;
+    document.getElementById('activeGateCount').textContent = hd.activeGates.length;
+
+    const svg = document.getElementById('bodygraphSvg');
+    const definedSet = new Set(hd.definedCenters);
+    let markup = '';
+
+    // Base faint structure lines
+    const pairs = [['Head','Ajna'],['Ajna','Throat'],['Throat','G'],['Throat','Heart'],['Throat','Spleen'],['Throat','SolarPlexus'],['Throat','Sacral'],['G','Sacral'],['G','Heart'],['G','Spleen'],['Heart','Spleen'],['Heart','SolarPlexus'],['Spleen','Sacral'],['Spleen','Root'],['Sacral','SolarPlexus'],['Sacral','Root'],['SolarPlexus','Root']];
+    for (const [a, b] of pairs) {
+      const p1 = CENTER_POS[a], p2 = CENTER_POS[b];
+      markup += `<line x1="${p1.x}" y1="${p1.y}" x2="${p2.x}" y2="${p2.y}" stroke="rgba(255,255,255,0.1)" stroke-width="2" />`;
+    }
+
+    // Active channels
+    const pairCount = {};
+    for (const ch of hd.activeChannels) {
+      const key = ch.centers.slice().sort().join('-');
+      const idx = (pairCount[key] = (pairCount[key] || 0) + 1) - 1;
+      const p1 = CENTER_POS[ch.centers[0]], p2 = CENTER_POS[ch.centers[1]];
+      const off = idx * 6;
+      markup += `<line class="hd-channel-line" data-channel="${ch.label}" x1="${p1.x + off}" y1="${p1.y}" x2="${p2.x + off}" y2="${p2.y}" stroke="${state.dominantFreq.color}" stroke-width="4" stroke-linecap="round" opacity="0.92" />`;
+    }
+
+    // 9 Centers
+    for (const [key, pos] of Object.entries(CENTER_POS)) {
+      const isDef = definedSet.has(key);
+      const fill = isDef ? HD_CENTERS_DB[key].color : 'rgba(18,20,32,0.92)';
+      const stroke = isDef ? '#f8fafc' : 'rgba(255,255,255,0.32)';
+      let shapeEl = '';
+      if (pos.shape === 'tri-up') shapeEl = `<polygon points="${pos.x},${pos.y-24} ${pos.x-26},${pos.y+18} ${pos.x+26},${pos.y+18}" fill="${fill}" stroke="${stroke}" stroke-width="2"/>`;
+      else if (pos.shape === 'tri-down') shapeEl = `<polygon points="${pos.x-26},${pos.y-18} ${pos.x+26},${pos.y-18} ${pos.x},${pos.y+24}" fill="${fill}" stroke="${stroke}" stroke-width="2"/>`;
+      else if (pos.shape === 'diamond') shapeEl = `<polygon points="${pos.x},${pos.y-28} ${pos.x+28},${pos.y} ${pos.x},${pos.y+28} ${pos.x-28},${pos.y}" fill="${fill}" stroke="${stroke}" stroke-width="2"/>`;
+      else if (pos.shape === 'tri-small') shapeEl = `<polygon points="${pos.x},${pos.y-18} ${pos.x-20},${pos.y+14} ${pos.x+20},${pos.y+14}" fill="${fill}" stroke="${stroke}" stroke-width="2"/>`;
+      else if (pos.shape === 'tri-right') shapeEl = `<polygon points="${pos.x-16},${pos.y-28} ${pos.x-16},${pos.y+28} ${pos.x+24},${pos.y}" fill="${fill}" stroke="${stroke}" stroke-width="2"/>`;
+      else if (pos.shape === 'tri-left') shapeEl = `<polygon points="${pos.x+16},${pos.y-28} ${pos.x+16},${pos.y+28} ${pos.x-24},${pos.y}" fill="${fill}" stroke="${stroke}" stroke-width="2"/>`;
+      else shapeEl = `<rect x="${pos.x-22}" y="${pos.y-22}" width="44" height="44" rx="8" fill="${fill}" stroke="${stroke}" stroke-width="2"/>`;
+
+      const shortLbl = key === 'SolarPlexus' ? 'ESP' : key === 'Throat' ? 'THR' : key === 'Sacral' ? 'SAC' : key === 'Spleen' ? 'SPL' : key === 'Heart' ? 'EGO' : key.toUpperCase().slice(0,4);
+      markup += `<g class="hd-center-shape" data-center="${key}">${shapeEl}<text x="${pos.x}" y="${pos.y+4}" text-anchor="middle" fill="${isDef ? '#fff' : '#9aa0b4'}" font-size="9" font-weight="700" font-family="monospace">${shortLbl}</text></g>`;
+    }
+    svg.innerHTML = markup;
+
+    svg.querySelectorAll('[data-center]').forEach(el => {
+      el.addEventListener('click', () => inspectCenter(el.dataset.center));
+    });
+    svg.querySelectorAll('[data-channel]').forEach(el => {
+      el.addEventListener('click', () => inspectChannel(el.dataset.channel));
+    });
+
+    // Active channels badges
+    const list = document.getElementById('activeChannelsList');
+    if (!hd.activeChannels.length) {
+      list.innerHTML = `<span class="muted">Нет полностью определённых каналов — тип Рефлектор (зеркало поля).</span>`;
+    } else {
+      list.innerHTML = hd.activeChannels.map(ch =>
+        `<button class="icon-btn" data-chbtn="${ch.label}">${ch.label} · ${ch.name}</button>`
+      ).join('');
+      list.querySelectorAll('[data-chbtn]').forEach(b => b.addEventListener('click', () => inspectChannel(b.dataset.chbtn)));
+    }
+
+    // Planet table
+    const names = { Sun:'Солнце', Earth:'Земля', Moon:'Луна', NorthNode:'Сев. Узел', SouthNode:'Юж. Узел', Mercury:'Меркурий', Venus:'Венера', Mars:'Марс', Jupiter:'Юпитер', Saturn:'Сатурн', Uranus:'Уран', Neptune:'Нептун', Pluto:'Плутон' };
+    document.getElementById('planetTableBody').innerHTML = Object.keys(names).map(k =>
+      `<tr><td>${names[k]}</td><td style="font-family:var(--mono);color:var(--gold);">${hd.personality[k].gate}.${hd.personality[k].line}</td><td style="font-family:var(--mono);color:#a5b4fc;">${hd.design[k].gate}.${hd.design[k].line}</td></tr>`
+    ).join('');
+  }
+
+  function inspectCenter(key) {
+    sound.chime(state.dominantFreq.hz * 1.12, 0.16);
+    const meta = HD_CENTERS_DB[key];
+    const isDef = state.hd.definedCenters.includes(key);
+    document.getElementById('hdInspTitle').textContent = meta.name;
+    document.getElementById('hdInspState').textContent = isDef ? 'ОПРЕДЕЛЁН' : 'ОТКРЫТ';
+    document.getElementById('hdInspState').className = isDef ? 'badge emerald' : 'badge indigo';
+    document.getElementById('hdInspBody').innerHTML = `
+      <div style="font-size:13px;color:var(--text);line-height:1.5;">${isDef ? meta.defined : meta.undefined}</div>
+      <div class="muted mt-2">Моторный центр: <strong>${meta.motor ? 'Да' : 'Нет'}</strong></div>
+    `;
+  }
+
+  function inspectChannel(label) {
+    const ch = state.hd.activeChannels.find(c => c.label === label);
+    if (!ch) return;
+    sound.chime(state.dominantFreq.hz * 1.25, 0.2);
+    document.getElementById('hdInspTitle').textContent = `Канал ${ch.label} — ${ch.name}`;
+    document.getElementById('hdInspState').textContent = 'АКТИВЕН';
+    document.getElementById('hdInspState').className = 'badge gold';
+    document.getElementById('hdInspBody').innerHTML = `
+      <div style="font-size:13px;color:var(--text);line-height:1.5;">Соединяет центры <strong>${HD_CENTERS_DB[ch.centers[0]].name}</strong> и <strong>${HD_CENTERS_DB[ch.centers[1]].name}</strong>.</div>
+      <div class="muted mt-2">Этот канал — твоя устойчивая квантовая струна энергии, которая всегда транслирует тему «${ch.name}».</div>
+    `;
+  }
+
+  function renderMatrices() {
+    const num = state.numerology;
+    document.getElementById('numLP').textContent = num.lifePath;
+    document.getElementById('numDestiny').textContent = num.destiny;
+    document.getElementById('numSoul').textContent = num.soul;
+    document.getElementById('numPers').textContent = num.personality;
+    document.getElementById('workingNumsBadge').textContent = `Раб. числа: ${num.psychomatrix.workingNumbers.join(' · ')}`;
+
+    const order = [1,4,7,2,5,8,3,6,9];
+    const lbls = { 1:'Характер',2:'Энергия',3:'Интерес',4:'Здоровье',5:'Логика',6:'Труд',7:'Удача',8:'Долг',9:'Память' };
+    document.getElementById('pmGrid').innerHTML = order.map(d => {
+      const c = num.psychomatrix.counts[d];
+      return `<div class="pm-cell"><div class="pm-digits">${c ? String(d).repeat(c) : '—'}</div><div class="pm-label">${d} · ${lbls[d]} (${c})</div></div>`;
+    }).join('');
+
+    const allDens = [...num.psychomatrix.rows, ...num.psychomatrix.cols, ...num.psychomatrix.diagonals];
+    document.getElementById('pmDensities').innerHTML = allDens.map(item => {
+      const pct = Math.min(100, Math.round((item.value / 7) * 100));
+      return `<div style="margin-bottom:7px;"><div class="flex-row justify-between" style="font-size:11px;"><span>${item.name}</span><span style="font-family:var(--mono);color:var(--gold);">${item.value}</span></div><div class="meter-track" style="height:6px;margin:3px 0;"><div class="meter-fill" style="width:${pct}%;"></div></div></div>`;
+    }).join('');
+
+    // Destiny Matrix SVG
+    const dm = num.destinyMatrix;
+    document.getElementById('comfortZoneBadge').textContent = `Зона комфорта: ${dm.comfortZone}`;
+    const n = dm.nodes;
+    const svg = document.getElementById('destinySvg');
+    const coords = [
+      { key:'A', label:'Визитка', x:36, y:160, r:19, val:n.A, col:'#6366f1' },
+      { key:'B', label:'Небо', x:160, y:36, r:19, val:n.B, col:'#38bdf8' },
+      { key:'C', label:'Материя', x:284, y:160, r:19, val:n.C, col:'#10b981' },
+      { key:'D', label:'Карма', x:160, y:284, r:19, val:n.D, col:'#ef4444' },
+      { key:'F', label:'Род М', x:72, y:72, r:14, val:n.F, col:'#8b5cf6' },
+      { key:'G', label:'Род Ж', x:248, y:72, r:14, val:n.G, col:'#8b5cf6' },
+      { key:'H', label:'Урок', x:248, y:248, r:14, val:n.H, col:'#8b5cf6' },
+      { key:'I', label:'Дар рода', x:72, y:248, r:14, val:n.I, col:'#8b5cf6' },
+      { key:'E', label:'Комфорт', x:160, y:160, r:25, val:n.E, col:'#d4af37' },
+      { key:'D1', label:'Вход кармы', x:160, y:228, r:13, val:n.D1, col:'#f97316' },
+      { key:'C1', label:'Вход денег', x:228, y:160, r:13, val:n.C1, col:'#10b981' }
+    ];
+    svg.innerHTML = `
+      <polygon points="160,36 284,160 160,284 36,160" fill="none" stroke="rgba(212,175,55,0.35)" stroke-width="1.6"/>
+      <rect x="72" y="72" width="176" height="176" fill="none" stroke="rgba(99,102,241,0.32)" stroke-width="1.4"/>
+      <line x1="36" y1="160" x2="284" y2="160" stroke="rgba(255,255,255,0.14)" stroke-width="1"/>
+      <line x1="160" y1="36" x2="160" y2="284" stroke="rgba(255,255,255,0.14)" stroke-width="1"/>
+      ${coords.map(c => `
+        <g class="dm-node" data-arc="${c.val}" data-role="${c.label}">
+          <circle cx="${c.x}" cy="${c.y}" r="${c.r}" fill="rgba(10,12,20,0.95)" stroke="${c.col}" stroke-width="2"/>
+          <text x="${c.x}" y="${c.y+5}" text-anchor="middle" fill="#fff" font-size="${c.r>20?15:12}" font-weight="700" font-family="monospace">${c.val}</text>
+        </g>
+      `).join('')}
+    `;
+    svg.querySelectorAll('.dm-node').forEach(node => {
+      node.addEventListener('click', () => {
+        const aNum = Number(node.dataset.arc);
+        const arc = ARCANA_DB[aNum];
+        sound.chime(mapSolfeggio(aNum).hz, 0.2);
+        document.getElementById('dmInspector').innerHTML = `
+          <div style="font-weight:700;color:var(--gold);margin-bottom:4px;">${node.dataset.role}: Аркан ${aNum} — ${arc.name}</div>
+          <div><strong style="color:#fca5a5;">Тень:</strong> ${arc.shadow}</div>
+          <div><strong style="color:#6ee7b7;">Дар:</strong> ${arc.gift}</div>
+          <div><strong style="color:#a5b4fc;">Вектор:</strong> ${arc.vector}</div>
+        `;
+      });
+    });
+
+    document.getElementById('dmSummaryLines').innerHTML = `
+      <div class="stat-tile"><div class="stat-k">Кармический хвост</div><div class="stat-v" style="font-size:15px;">${dm.karmicTail.join(' · ')}</div></div>
+      <div class="stat-tile"><div class="stat-k">Линия Отношений</div><div class="stat-v" style="font-size:15px;">${dm.relationshipLine.join(' · ')}</div></div>
+      <div class="stat-tile"><div class="stat-k">Линия Денег</div><div class="stat-v" style="font-size:15px;">${dm.moneyLine.join(' · ')}</div></div>
+    `;
+
+    // Cycles
+    document.getElementById('cycleRefDate').textContent = num.cycles.refDate;
+    const cyc = num.cycles;
+    document.getElementById('cyclesCards').innerHTML = [
+      { k: 'Личный День', v: cyc.personalDay, desc: (ARCANA_DB[cyc.personalDay] || ARCANA_DB[1]).name },
+      { k: 'Личный Месяц', v: cyc.personalMonth, desc: (ARCANA_DB[cyc.personalMonth] || ARCANA_DB[1]).name },
+      { k: 'Личный Год', v: cyc.personalYear, desc: (ARCANA_DB[cyc.personalYear] || ARCANA_DB[1]).name }
+    ].map(c => `<div class="stat-tile"><div class="stat-k">${c.k}</div><div class="stat-v" style="color:var(--gold);">${c.v}</div><div class="muted mt-1">${c.desc}</div></div>`).join('');
+  }
+
+  function renderOracleDefaults() {
+    if (!document.getElementById('oracleOutput').innerHTML.trim()) {
+      runOracleDecode('13:31');
+    }
+  }
+
+  function runOracleDecode(text) {
+    const clean = (text || '').trim();
+    if (!clean) return;
+    const digits = clean.replace(/\D/g, '');
+    const numeric = digits
+      ? digits.split('').reduce((a, b) => a + Number(b), 0)
+      : clean.toUpperCase().split('').reduce((a, ch) => a + (LETTER_MAP[ch] || 0), 0);
+    const ent = chaos.refreshSeed(clean);
+    const resCodes = detectResonantCodes(clean);
+    const arcNum = reduceArcana(numeric + (ent.seed % 22));
+    const arc = ARCANA_DB[arcNum];
+    const freq = mapSolfeggio(numeric + state.numerology.lifePath);
+    const resonance = 52 + (mixHash(`${clean}:${state.quantumCode}:${ent.seed}`) % 47);
+
+    document.getElementById('oracleOutput').innerHTML = `
+      <div class="flex-row justify-between" style="margin-bottom:8px;">
+        <span class="badge gold">Знак: «${clean}» · Аркан ${arcNum}</span>
+        <span class="badge emerald">Резонанс ${resonance}% · ${freq.hz} Гц</span>
+      </div>
+      ${resCodes.length ? `<div style="padding:9px 11px;border-radius:10px;background:rgba(212,175,55,0.12);border:1px solid rgba(212,175,55,0.4);font-size:12px;margin-bottom:10px;">⚡ <strong>${resCodes[0].code}</strong>: ${resCodes[0].desc}</div>` : ''}
+      <div class="layer-box shadow"><div class="layer-label">Тень / Хаос</div><div class="layer-text">${arc.shadow}</div></div>
+      <div class="layer-box gift"><div class="layer-label">Дар / Потенциал</div><div class="layer-text">${arc.gift}</div></div>
+      <div class="layer-box vector" style="margin-bottom:0;"><div class="layer-label">Вектор (${state.hd.type})</div><div class="layer-text">${arc.vector} Сид момента: <code>${ent.hex}</code>.</div></div>
+    `;
+    triggerGlitch();
+    sound.chime(freq.hz, 0.32);
+  }
+
+  function renderIntuitionUI() {
+    const grid = document.getElementById('symbolGrid');
+    grid.innerHTML = QUANTUM_SYMBOLS.map(s =>
+      `<button class="symbol-card" data-sym="${s.id}"><span class="symbol-glyph" style="color:${s.color};">${s.glyph}</span><span class="symbol-name">${s.name}</span></button>`
+    ).join('');
+    grid.querySelectorAll('[data-sym]').forEach(btn => {
+      btn.addEventListener('click', () => handleIntuitionPick(btn.dataset.sym));
+    });
+    updateIntuitionStatsDOM();
+  }
+
+  function handleIntuitionPick(choiceId) {
+    const premonition = document.getElementById('premonitionInput').value.trim();
+    const ent = chaos.refreshSeed(`${choiceId}:${premonition}`);
+    const target = QUANTUM_SYMBOLS[ent.seed % QUANTUM_SYMBOLS.length];
+    const symHit = choiceId === target.id;
+    const polHit = currentPolarity === target.polarity;
+
+    const stats = loadJSON(STORAGE_INTUITION, { total:0, symbolHits:0, polarityHits:0, streak:0, bestStreak:0, history:[] });
+    stats.total++;
+    if (symHit) stats.symbolHits++;
+    if (polHit) stats.polarityHits++;
+    if (symHit || polHit) { stats.streak++; stats.bestStreak = Math.max(stats.bestStreak, stats.streak); }
+    else stats.streak = 0;
+
+    stats.history.unshift({
+      ts: new Date().toLocaleTimeString([], { hour:'2-digit', minute:'2-digit' }),
+      choice: QUANTUM_SYMBOLS.find(s => s.id === choiceId).glyph,
+      target: target.glyph,
+      ok: symHit ? 'Точное попадание!' : polHit ? 'Резонанс полярности' : 'Сдвиг фазы',
+      seed: ent.hex.slice(0,4),
+      note: premonition.slice(0, 40) || '—'
+    });
+    if (stats.history.length > 15) stats.history.pop();
+    saveJSON(STORAGE_INTUITION, stats);
+
+    document.getElementById('intuitionReveal').innerHTML = `
+      <div style="padding:12px;border-radius:12px;background:${symHit ? 'rgba(16,185,129,0.16)' : polHit ? 'rgba(212,175,55,0.14)' : 'rgba(99,102,241,0.14)'};border:1px solid ${symHit ? 'var(--emerald)' : 'var(--border-accent)'};font-size:13px;">
+        <div style="font-weight:700;margin-bottom:4px;">${target.glyph} ${target.name} — ${symHit ? 'Квантовое совпадение!' : polHit ? 'Попадание в полярность!' : 'Интуитивный калибровочный шаг'}</div>
+        <div class="muted">${target.meaning} Сид коллапса: <code>${ent.hex}</code>.</div>
+      </div>
+    `;
+    triggerGlitch();
+    sound.chime(symHit ? 852 : polHit ? 639 : 417, 0.35);
+    updateIntuitionStatsDOM();
+  }
+
+  function updateIntuitionStatsDOM() {
+    const stats = loadJSON(STORAGE_INTUITION, { total:0, symbolHits:0, polarityHits:0, streak:0, bestStreak:0, history:[] });
+    const resIdx = stats.total === 0 ? 0 : Math.min(100, Math.round(((stats.symbolHits * 1.6 + stats.polarityHits * 0.7) / (stats.total * 1.6)) * 100));
+    document.getElementById('resonanceIdxBadge').textContent = `${resIdx}%`;
+    document.getElementById('intTotal').textContent = stats.total;
+    document.getElementById('intSymHits').textContent = stats.symbolHits;
+    document.getElementById('intStreak').textContent = stats.streak;
+    document.getElementById('intBest').textContent = stats.bestStreak;
+    document.getElementById('intuitionHistoryBody').innerHTML = stats.history.length
+      ? stats.history.map(h => `<tr><td>${h.ts}</td><td>${h.choice}</td><td>${h.target}</td><td>${h.ok}</td><td style="font-family:var(--mono);">${h.seed}</td><td>${h.note}</td></tr>`).join('')
+      : `<tr><td colspan="6" style="color:var(--text-dim);text-align:center;">Сделай первый выбор символа выше, чтобы начать калибровку.</td></tr>`;
+  }
+
+  function renderPassportPractice() {
+    document.getElementById('profName').value = state.user.name;
+    document.getElementById('profDate').value = state.user.birthDate;
+    document.getElementById('profTime').value = state.user.birthTime;
+    document.getElementById('profTz').value = String(state.user.tzOffset);
+
+    document.getElementById('dailyHzBadge').textContent = `${state.dailyPractice.hz} Гц · ${state.dailyPractice.duration}`;
+    document.getElementById('dailyPracticeBox').innerHTML = `
+      <div style="font-weight:700;font-size:15px;color:var(--gold);margin-bottom:6px;">${state.dailyPractice.focus}</div>
+      <div class="layer-text">${state.dailyPractice.instruction}</div>
+    `;
+  }
+
+  function drawPassportCanvas() {
+    const c = document.getElementById('passportCanvas');
+    const ctx = c.getContext('2d');
+    const W = c.width, H = c.height;
+    const accent = state.dominantFreq.color;
+
+    // Obsidian base
+    ctx.fillStyle = '#050508';
+    ctx.fillRect(0, 0, W, H);
+    const g = ctx.createRadialGradient(W/2, 420, 40, W/2, 520, 620);
+    g.addColorStop(0, accent + '44');
+    g.addColorStop(0.55, 'rgba(99,102,241,0.16)');
+    g.addColorStop(1, 'rgba(5,5,8,0)');
+    ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
+
+    // Outer frame
+    ctx.strokeStyle = 'rgba(212,175,55,0.55)';
+    ctx.lineWidth = 4;
+    ctx.strokeRect(48, 48, W - 96, H - 96);
+    ctx.strokeStyle = 'rgba(255,255,255,0.12)';
+    ctx.lineWidth = 1.5;
+    ctx.strokeRect(66, 66, W - 132, H - 132);
+
+    // Header
+    ctx.fillStyle = '#d4af37';
+    ctx.font = '700 28px Inter, sans-serif';
+    ctx.textAlign = 'center';
+    ctx.fillText('AETHER / SINGULARITY ENGINE', W/2, 138);
+    ctx.fillStyle = '#9aa0b4';
+    ctx.font = '500 20px monospace';
+    ctx.fillText('КВАНТОВЫЙ ПАСПОРТ СУЩНОСТИ', W/2, 178);
+
+    // Sacred geometry emblem
+    ctx.save();
+    ctx.translate(W/2, 430);
+    ctx.strokeStyle = accent;
+    ctx.lineWidth = 2.5;
+    ctx.globalAlpha = 0.72;
+    for (let i = 0; i < 6; i++) {
+      const a = (i / 6) * Math.PI * 2;
+      ctx.beginPath();
+      ctx.arc(Math.cos(a)*68, Math.sin(a)*68, 96, 0, Math.PI*2);
+      ctx.stroke();
+    }
+    ctx.beginPath(); ctx.arc(0, 0, 168, 0, Math.PI*2); ctx.strokeStyle = '#d4af37'; ctx.stroke();
+    ctx.restore();
+
+    // Quantum Code
+    ctx.fillStyle = '#eef0f6';
+    ctx.font = '700 44px Inter, sans-serif';
+    ctx.fillText(state.user.name.toUpperCase(), W/2, 700);
+    ctx.fillStyle = accent;
+    ctx.font = '700 32px monospace';
+    ctx.fillText(state.quantumCode, W/2, 760);
+
+    // Divider
+    ctx.strokeStyle = 'rgba(255,255,255,0.16)';
+    ctx.beginPath(); ctx.moveTo(140, 810); ctx.lineTo(W-140, 810); ctx.stroke();
+
+    // Core grid metrics
+    const stats = [
+      ['ТИП HD', state.hd.type],
+      ['ПРОФИЛЬ', state.hd.profile],
+      ['ЖИЗНЕННЫЙ ПУТЬ', String(state.numerology.lifePath)],
+      ['ЗОНА КОМФОРТА', `Аркан ${state.numerology.destinyMatrix.comfortZone}`],
+      ['ЧАСТОТА', `${state.dominantFreq.hz} Гц (${state.dominantFreq.element})`],
+      ['АВТОРИТЕТ', state.hd.authority]
+    ];
+    ctx.textAlign = 'left';
+    stats.forEach((pair, i) => {
+      const col = i % 2, row = Math.floor(i / 2);
+      const x = 120 + col * 460;
+      const y = 890 + row * 104;
+      ctx.fillStyle = '#9aa0b4';
+      ctx.font = '600 18px monospace';
+      ctx.fillText(pair[0], x, y);
+      ctx.fillStyle = '#f8fafc';
+      ctx.font = '700 26px Inter, sans-serif';
+      ctx.fillText(pair[1], x, y + 36);
+    });
+
+    // Footer vector
+    ctx.textAlign = 'center';
+    ctx.fillStyle = '#9aa0b4';
+    ctx.font = '500 20px Inter, sans-serif';
+    ctx.fillText(`Инкарнационный крест: ${state.hd.incarnationCross}`, W/2, 1210);
+    ctx.fillStyle = '#d4af37';
+    ctx.font = '600 18px monospace';
+    ctx.fillText(`SEED ${state.entropy.hex} · ${new Date().toISOString().slice(0,10)}`, W/2, 1254);
+  }
+
+  // =========================================================================
+  // 6. EVENT WIRING
+  // =========================================================================
+  document.querySelectorAll('.tab-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+      document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+      document.querySelectorAll('.view').forEach(v => v.classList.remove('active'));
+      btn.classList.add('active');
+      document.getElementById(`view-${btn.dataset.tab}`).classList.add('active');
+      sound.chime(state.dominantFreq.hz * 0.9, 0.1);
+      if (btn.dataset.tab === 'synthesis') resizeGeoCanvas();
+    });
+  });
+
+  document.querySelectorAll('.shape-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+      document.querySelectorAll('.shape-btn').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      currentShape = btn.dataset.shape;
+      triggerGlitch();
+      sound.chime(state.dominantFreq.hz * 1.15, 0.18);
+    });
+  });
+
+  document.getElementById('calibrateBtn').addEventListener('click', () => {
+    recomputeProfile();
+    triggerGlitch();
+    sound.chime(state.dominantFreq.hz, 0.42);
+    showToast(`Калибровка: ${state.dominantFreq.hz} Гц · сид ${state.entropy.hex.slice(0,4)}`);
+  });
+
+  const syncAudioBtns = () => {
+    const label = sound.playing ? '■ Остановить дрон' : '▶ Включить дрон';
+    document.getElementById('audioToggleBtn').textContent = label;
+    document.getElementById('audioToggleBtn').classList.toggle('active', sound.playing);
+    document.getElementById('quickAudioBtn').classList.toggle('active', sound.playing);
+  };
+  const toggleAudio = () => {
+    if (sound.playing) sound.stop();
+    else sound.start(state.dominantFreq.hz);
+    syncAudioBtns();
+  };
+  document.getElementById('audioToggleBtn').addEventListener('click', toggleAudio);
+  document.getElementById('quickAudioBtn').addEventListener('click', toggleAudio);
+
+  document.querySelectorAll('[data-binaural]').forEach(btn => {
+    btn.addEventListener('click', () => {
+      document.querySelectorAll('[data-binaural]').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      sound.setBinaural(btn.dataset.binaural);
+      showToast(`Бинауральный ритм: ${btn.textContent}`);
+    });
+  });
+
+  document.getElementById('volumeSlider').addEventListener('input', (e) => {
+    const v = Number(e.target.value);
+    document.getElementById('volLabel').textContent = `${v}%`;
+    sound.setVolume(v);
+  });
+
+  document.getElementById('micToggleBtn').addEventListener('click', async () => {
+    const res = await sound.toggleMic();
+    const badge = document.getElementById('micStatusBadge');
+    if (res === true) { badge.textContent = 'Микрофон: активен'; showToast('Энтропия микрофона подключена'); }
+    else { badge.textContent = 'Микрофон: выкл'; if (res === false) showToast('Микрофон отключён или недоступен'); }
+  });
+
+  document.getElementById('oracleDecodeBtn').addEventListener('click', () => {
+    runOracleDecode(document.getElementById('oracleInput').value);
+  });
+  document.getElementById('oracleInput').addEventListener('keydown', (e) => {
+    if (e.key === 'Enter') runOracleDecode(e.target.value);
+  });
+
+  document.querySelectorAll('[data-polarity]').forEach(btn => {
+    btn.addEventListener('click', () => {
+      document.querySelectorAll('[data-polarity]').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      currentPolarity = btn.dataset.polarity;
+    });
+  });
+
+  document.getElementById('clearIntuitionBtn').addEventListener('click', () => {
+    saveJSON(STORAGE_INTUITION, { total:0, symbolHits:0, polarityHits:0, streak:0, bestStreak:0, history:[] });
+    updateIntuitionStatsDOM();
+    showToast('Статистика интуиции сброшена');
+  });
+
+  document.getElementById('saveProfileBtn').addEventListener('click', () => {
+    userProfileInput = {
+      name: document.getElementById('profName').value.trim() || 'AETHER',
+      birthDate: document.getElementById('profDate').value || '1992-07-14',
+      birthTime: document.getElementById('profTime').value || '13:31',
+      tzOffset: Number(document.getElementById('profTz').value)
+    };
+    saveJSON(STORAGE_PROFILE, userProfileInput);
+    recomputeProfile();
+    if (sound.playing) sound.start(state.dominantFreq.hz);
+    showToast('Профиль сохранён и пересчитан');
+  });
+
+  document.getElementById('renderPassportBtn').addEventListener('click', () => {
+    drawPassportCanvas();
+    showToast('Карточка паспорта обновлена');
+  });
+
+  document.getElementById('downloadPassportBtn').addEventListener('click', () => {
+    const c = document.getElementById('passportCanvas');
+    const a = document.createElement('a');
+    a.download = `aether-passport-${state.quantumCode.replace(/[^A-Za-z0-9-]/g, '_')}.png`;
+    a.href = c.toDataURL('image/png');
+    a.click();
+    showToast('PNG-паспорт сохранён');
+  });
+
+  document.getElementById('copyCodeBtn').addEventListener('click', () => {
+    const text = state.quantumCode;
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(text).then(() => showToast(`Скопировано: ${text}`)).catch(() => fallbackCopy(text));
+    } else fallbackCopy(text);
+  });
+  function fallbackCopy(text) {
+    const ta = document.createElement('textarea');
+    ta.value = text; document.body.appendChild(ta); ta.select();
+    try { document.execCommand('copy'); showToast(`Скопировано: ${text}`); } catch (e) {}
+    document.body.removeChild(ta);
+  }
+
+  window.addEventListener('resize', resizeGeoCanvas);
+  recomputeProfile();
+  resizeGeoCanvas();
+  requestAnimationFrame(render3D);
+})();
+</script>
+</body>
+</html>
